@@ -1,0 +1,76 @@
+{
+  "name": "Maria Exemplo",
+  "headline": "Analista de Marketing Digital | Tráfego pago e dados",
+  "location": "São Paulo, SP",
+  "remote_ok": true,
+  "target_titles": [
+    "Analista de Marketing Digital",
+    "Especialista em Tráfego Pago",
+    "Analista de Growth"
+  ],
+  "seniority": "pleno",
+  "years_experience": 4,
+  "skills": [
+    "Google Ads",
+    "Meta Ads",
+    "Google Analytics",
+    "SEO",
+    "Excel",
+    "SQL",
+    "Looker Studio",
+    "Copywriting",
+    "CRM"
+  ],
+  "languages": [
+    "Português (nativo)",
+    "Inglês (intermediário)"
+  ],
+  "summary": "Analista com 4 anos em performance, focada em reduzir custo de aquisição.",
+  "experiences": [
+    {
+      "role": "Analista de Performance",
+      "company": "Empresa Fictícia",
+      "period": "2022 - atual",
+      "bullets": [
+        "Reduzi o CAC em 28% reestruturando campanhas no Google Ads",
+        "Montei dashboard no Looker Studio usado por 3 áreas"
+      ]
+    }
+  ],
+  "contacts": {
+    "email": "maria@exemplo.com",
+    "phone": "+55 11 90000-0000",
+    "linkedin": "linkedin.com/in/maria-exemplo",
+    "portfolio": ""
+  },
+  "form_answers": {
+    "salary_expectation": "R$ 6.000 a R$ 7.000 (CLT)",
+    "availability": "Imediata",
+    "work_authorization": "Brasileira",
+    "city": "São Paulo, SP",
+    "how_found": "LinkedIn"
+  },
+  "theme_color": "#f26a1b",
+  "preferences": {
+    "titles": [
+      "Analista de Marketing Digital",
+      "Especialista em Tráfego Pago"
+    ],
+    "locations": [
+      "São Paulo",
+      "Remoto Brasil"
+    ],
+    "work_modes": [
+      "remoto",
+      "híbrido"
+    ],
+    "min_salary": "R$ 5.500",
+    "max_age_days": 14,
+    "avoid_words": [
+      "estágio",
+      "comissão apenas"
+    ],
+    "avoid_companies": [],
+    "company_size": "qualquer"
+  }
+}

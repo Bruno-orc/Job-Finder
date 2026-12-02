@@ -1,0 +1,169 @@
+<!doctype html>
+<html lang="pt-BR"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Guia Vagas LinkedIn</title>
+<style>
+:root{--bg:#f6f5f2;--card:#fff;--ink:#1c1b19;--mute:#6b675f;--line:#e4e1da;--acc:#f26a1b;--ok:#1a8a4a;--warn:#b7791f;--bad:#c0392b;--chip:#efece6;--code:#1c1b19;--codeink:#f1efe9}
+@media (prefers-color-scheme:dark){:root{--bg:#161513;--card:#201f1c;--ink:#f1efe9;--mute:#a09b90;--line:#35332e;--ok:#4cc27f;--warn:#e0b04a;--bad:#ef6f61;--chip:#2c2a26;--code:#0e0d0c}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 system-ui,-apple-system,"Segoe UI",sans-serif}
+.wrap{max-width:860px;margin:auto;padding:0 16px 60px}
+header{padding:36px 0 12px}
+h1{font-size:clamp(26px,5vw,38px);line-height:1.15;margin:0 0 8px}
+.lead{color:var(--mute);font-size:18px;margin:0}
+.top{display:flex;gap:10px;flex-wrap:wrap;margin:18px 0 8px}
+button,.btn{font:inherit;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:8px;padding:8px 14px;cursor:pointer;text-decoration:none}
+.pri{background:var(--acc);border-color:var(--acc);color:#fff;font-weight:600}
+.flow{display:flex;flex-wrap:wrap;gap:6px;margin:22px 0;align-items:center;font-size:13px}
+.flow b{background:var(--chip);border-radius:99px;padding:3px 11px;font-weight:600}.flow i{color:var(--mute);font-style:normal}
+.step{display:grid;grid-template-columns:56px 1fr;gap:16px;margin:26px 0;position:relative}
+.step:not(:last-of-type)::before{content:"";position:absolute;left:27px;top:60px;bottom:-26px;width:2px;background:var(--line)}
+.num{width:56px;height:56px;border-radius:50%;background:var(--acc);color:#fff;display:grid;place-items:center;font-size:24px;font-weight:700}
+.box{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px 20px;min-width:0}
+.box h2{margin:0 0 4px;font-size:20px}.box p{margin:6px 0}
+.tag{display:inline-block;font-size:12px;font-weight:600;border-radius:99px;padding:2px 10px;background:var(--chip);color:var(--mute);margin-bottom:6px}
+.tag.vc{background:#f26a1b22;color:var(--acc)}.tag.ia{background:#3b82f622;color:#3b82f6}
+pre{background:var(--code);color:var(--codeink);border-radius:10px;padding:12px 14px;overflow:auto;margin:10px 0;font:13.5px/1.5 ui-monospace,Consolas,monospace;position:relative}
+pre button{position:absolute;right:8px;top:8px;font-size:12px;padding:3px 9px;background:#ffffff18;color:#fff;border-color:#ffffff30}
+ul{padding-left:20px;margin:6px 0}li{margin:3px 0}
+.say{background:var(--chip);border-left:4px solid var(--acc);border-radius:8px;padding:8px 12px;margin:10px 0;font-style:italic}
+.mock{border:1px solid var(--line);border-radius:12px;overflow:hidden;margin:12px 0;background:var(--bg)}
+.mock .bar{padding:8px 12px;border-bottom:1px solid var(--line);font-size:12px;color:var(--mute);display:flex;gap:8px;justify-content:space-between}
+.mock .grid{display:grid;grid-template-columns:1fr 1.4fr;gap:10px;padding:10px}
+.mc{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:8px;display:grid;grid-template-columns:44px 1fr;gap:8px;align-items:center;font-size:12px;margin-bottom:8px}
+.r{width:44px;height:44px;border-radius:50%;background:conic-gradient(var(--c) calc(var(--p)*1%),var(--chip) 0);display:grid;place-items:center}
+.r span{width:34px;height:34px;border-radius:50%;background:var(--card);display:grid;place-items:center;font-weight:700;font-size:13px}
+.mc.on{border-color:var(--acc);box-shadow:0 0 0 1px var(--acc)}
+.pt{display:grid;grid-template-columns:90px 1fr;gap:6px;align-items:center;font-size:11px;margin:5px 0}
+.tr{height:7px;border-radius:9px;background:var(--chip);overflow:hidden}.tr i{display:block;height:100%;background:var(--ok)}
+.fld{display:flex;justify-content:space-between;gap:8px;border-top:1px solid var(--line);padding:5px 0;font-size:11px}
+.fld u{text-decoration:none;background:var(--chip);border-radius:6px;padding:0 7px}
+.cols{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.safe{background:var(--card);border:2px solid var(--ok);border-radius:14px;padding:18px 20px;margin:34px 0}
+.safe h2{margin:0 0 6px;color:var(--ok);font-size:20px}
+.safe li::marker{color:var(--ok)}
+.no{border-color:var(--bad)}.no h2{color:var(--bad)}.no li::marker{color:var(--bad)}
+details{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:10px 14px;margin:8px 0}
+summary{cursor:pointer;font-weight:600}
+footer{color:var(--mute);font-size:13px;margin-top:30px}
+@media(max-width:640px){.step{grid-template-columns:40px 1fr;gap:10px}.num{width:40px;height:40px;font-size:18px}.step:not(:last-of-type)::before{left:19px;top:44px}.mock .grid,.cols{grid-template-columns:1fr}}
+@media print{.top,pre button{display:none}body{background:#fff;color:#000}.box,.safe,details{break-inside:avoid}}
+</style></head><body><div class="wrap">
+<header>
+<h1>Sua máquina de candidaturas, passo a passo</h1>
+<p class="lead">Em cerca de 30 minutos você tem vagas ativas ranqueadas, currículo e carta adaptados para cada uma e um painel para acompanhar tudo.</p>
+<div class="top"><button class="pri" onclick="print()">Imprimir / salvar em PDF</button></div>
+<div class="flow"><b>1 Instalar</b><i>→</i><b>2 Conversar</b><i>→</i><b>3 Buscar</b><i>→</i><b>4 Painel</b><i>→</i><b>5 Candidatar</b><i>→</i><b>6 Acompanhar</b><i>→</i><b>7 Perfil</b></div>
+<p><span class="tag vc">Você faz</span> <span class="tag ia">Claude faz</span></p>
+</header>
+
+<section class="step"><div class="num">1</div><div class="box">
+<span class="tag vc">Você faz · 5 min · só uma vez</span>
+<h2>Instale a skill e as peças de apoio</h2>
+<p>Você precisa do <b>Claude Code</b>, do <b>Node.js</b> e do <b>Python 3</b>.</p>
+<ul><li>Copie a pasta <b>vagas-linkedin</b> para <code>.claude/skills/</code> do seu projeto (ou para a pasta <code>.claude/skills</code> do seu usuário, para valer em tudo).</li>
+<li>Abra o terminal dentro da pasta e rode o instalador:</li></ul>
+<p><b>Windows</b> (PowerShell)</p><pre>./instalar_dependencias.ps1<button onclick="cp(this)">Copiar</button></pre>
+<p><b>Mac / Linux</b></p><pre>bash instalar_dependencias.sh<button onclick="cp(this)">Copiar</button></pre>
+<p>Feche e abra o Claude Code de novo.</p>
+</div></section>
+
+<section class="step"><div class="num">2</div><div class="box">
+<span class="tag vc">Você fala</span> <span class="tag ia">Claude pergunta</span>
+<h2>Comece a conversa</h2>
+<p>No Claude Code, digite:</p>
+<pre>/vagas-linkedin<button onclick="cp(this)">Copiar</button></pre>
+<p>O Claude faz perguntas rápidas, uma de cada vez:</p>
+<ul><li><b>Currículo:</b> cole o texto, indique o arquivo (PDF/DOCX) ou responda às perguntas.</li>
+<li><b>Objetivo:</b> 2 a 4 cargos que você quer.</li>
+<li><b>Onde:</b> sua cidade e se aceita remoto, híbrido, presencial ou PJ.</li>
+<li><b>Dinheiro:</b> pretensão e salário mínimo.</li>
+<li><b>Evitar:</b> palavras, empresas ou tipos de vaga que você não quer.</li></ul>
+<div class="say">Dica: seja honesto. O Claude só usa o que você confirmar. Skill que você não tem aparece como lacuna, não como mentira no currículo.</div>
+<p>No fim ele mostra seu perfil pronto para você aprovar.</p>
+</div></section>
+
+<section class="step"><div class="num">3</div><div class="box">
+<span class="tag ia">Claude faz · automático</span>
+<h2>Ele busca e filtra as vagas</h2>
+<ul><li>Busca em fontes públicas: LinkedIn (sem login), Gupy, Greenhouse, Lever, Vagas.com.</li>
+<li>Abre cada link e <b>confere se a vaga ainda está aberta</b>. Encerradas saem da lista.</li>
+<li>Dá a <b>nota de compatibilidade</b> (o que a vaga pede × o que você tem).</li>
+<li>Calcula o <b>potencial de contratação</b>: chance de a candidatura virar conversa.</li></ul>
+<div class="cols">
+<div><b>O potencial considera</b><ul><li>Compatibilidade (40%)</li><li>Vaga recente (20%)</li><li>Poucos candidatos (15%)</li><li>Facilidade de entrar (15%)</li><li>Sinais de que a empresa contrata (10%)</li></ul></div>
+<div><b>Para as melhores vagas ele</b><ul><li>adapta o currículo para ler bem em robôs de triagem (ATS);</li><li>escreve uma carta curta e específica;</li><li>passa tudo pelo humanizador.</li></ul></div></div>
+</div></section>
+
+<section class="step"><div class="num">4</div><div class="box">
+<span class="tag vc">Você abre</span>
+<h2>Use o painel de vagas</h2>
+<p>Abra o arquivo <code>vagas/painel.html</code> (o Claude também abre para você). É um arquivo só, funciona sem internet.</p>
+<div class="mock" aria-label="Exemplo do painel"><div class="bar"><b>Painel de Vagas</b><span>3 ativas · 2 com alto potencial</span></div>
+<div class="grid"><div>
+<div class="mc on"><div class="r" style="--p:95;--c:var(--ok)"><span>95</span></div><div><b>Analista de Marketing</b><br>Loja Modelo · ativa · há 1 dia</div></div>
+<div class="mc"><div class="r" style="--p:72;--c:var(--ok)"><span>72</span></div><div><b>Especialista Tráfego</b><br>Agência Gama · ativa</div></div>
+<div class="mc"><div class="r" style="--p:42;--c:var(--bad)"><span>42</span></div><div><b>Growth Sênior</b><br>confirmar se está aberta</div></div></div>
+<div><b style="font-size:12px">Potencial Alto</b>
+<div class="pt"><span>Compatibilidade</span><div class="tr"><i style="width:92%"></i></div></div>
+<div class="pt"><span>Frescor</span><div class="tr"><i style="width:100%"></i></div></div>
+<div class="pt"><span>Concorrência</span><div class="tr"><i style="width:100%"></i></div></div>
+<div class="fld"><span>E-mail<br><b>maria@exemplo.com</b></span><u>Copiar</u></div>
+<div class="fld"><span>Pretensão<br><b>R$ 6.000 a 7.000</b></span><u>Copiar</u></div></div></div></div>
+<ul><li><b>Anel colorido:</b> verde = vale a pena, amarelo = talvez, vermelho = baixa chance.</li>
+<li><b>Clique numa vaga</b> para ver o motivo de cada nota, o que falta no seu currículo e como cobrir.</li>
+<li><b>Botão Copiar</b> em cada campo do formulário.</li>
+<li>Filtros no topo: potencial mínimo, status, mostrar encerradas.</li></ul>
+</div></section>
+
+<section class="step"><div class="num">5</div><div class="box">
+<span class="tag vc">Você pede</span> <span class="tag ia">Claude preenche</span>
+<h2>Candidate-se com ajuda</h2>
+<p>Escolha uma vaga boa no painel. Veja a etiqueta "Dá para preencher automático?":</p>
+<ul><li><b>Verde (alto):</b> Greenhouse, Lever, Gupy. O Claude preenche quase tudo.</li>
+<li><b>Amarelo:</b> site da empresa ou LinkedIn. Em parte, ou você cola as respostas.</li>
+<li><b>Vermelho (manual):</b> Workday e similares. Use os botões Copiar.</li></ul>
+<p>Depois diga no chat:</p>
+<div class="say">"Preenche a vaga da Loja Modelo."</div>
+<p>O Claude abre a vaga no <b>seu navegador</b>, preenche, anexa o currículo adaptado e <b>para antes de enviar</b>. Você confere e <b>você clica em enviar</b>. Senha, código por e-mail e captcha também são seus.</p>
+</div></section>
+
+<section class="step"><div class="num">6</div><div class="box">
+<span class="tag vc">Você faz · 2 min por dia</span>
+<h2>Acompanhe o funil</h2>
+<ul><li>Marque cada vaga: <b>Quero → Candidatado → Entrevista → Oferta</b> (ou Recusada/Descartada).</li>
+<li>O funil no topo mostra quantas estão em cada etapa.</li>
+<li>Botão <b>Exportar status</b> guarda seu progresso.</li>
+<li>Toda semana, digite <code>/vagas-linkedin</code> de novo: ele traz vagas novas e não repete as antigas.</li>
+<li>Sem resposta em 7 dias? Peça uma mensagem de follow-up.</li></ul>
+</div></section>
+
+<section class="step"><div class="num">7</div><div class="box">
+<span class="tag vc">Você confirma</span> <span class="tag ia">Claude sugere</span>
+<h2>Deixe seu LinkedIn atrair recrutadores</h2>
+<p>Diga: <i>"Otimiza meu perfil do LinkedIn"</i>. Com você logado no navegador, o Claude analisa e propõe:</p>
+<ul><li>Título (headline) com seu cargo e as palavras que as vagas pedem.</li>
+<li>Seção "Sobre" com prova e resultado, sem clichê.</li>
+<li>Competências fixadas e o modo "Aberto a oportunidades" com seus cargos-alvo.</li></ul>
+<p>Você aprova cada mudança antes de ela ser feita.</p>
+</div></section>
+
+<div class="safe"><h2>Regras que protegem você</h2><ul>
+<li><b>Você clica em enviar.</b> Sempre.</li>
+<li>A skill <b>não raspa o LinkedIn logado</b> nem automatiza a "Candidatura simplificada". Isso pode banir sua conta.</li>
+<li>Ela <b>não inventa</b> experiência, número ou formação.</li>
+<li>Seus dados ficam só na pasta <code>vagas/</code>. <b>Não compartilhe essa pasta.</b></li></ul></div>
+<div class="safe no"><h2>Nunca faça</h2><ul>
+<li>Passar senhas, CPF ou documentos no chat.</li>
+<li>Colocar texto invisível ou lista de palavras-chave no currículo para "enganar o robô": os filtros detectam e o recrutador descarta.</li>
+<li>Candidatar sem conferir se a vaga ainda está aberta.</li></ul></div>
+
+<h2>Dúvidas comuns</h2>
+<details><summary>Preciso estar logado no LinkedIn?</summary><p>Não para buscar e pontuar vagas. Só para otimizar o perfil e responder à candidatura simplificada, e isso é no seu navegador, com você acompanhando.</p></details>
+<details><summary>A vaga aparece como "confirmar se está aberta". E agora?</summary><p>A página exige login e não dá para checar sozinho. Abra o link, veja se ainda aceita candidaturas e marque no painel.</p></details>
+<details><summary>Posso mudar o que o Claude escreveu?</summary><p>Deve. Leia a carta e o currículo, ajuste o que não soar como você e peça "humaniza de novo". Texto com a sua voz converte melhor.</p></details>
+<details><summary>Quantas vagas devo mandar por dia?</summary><p>Prefira 3 a 5 vagas com potencial alto e currículo adaptado a 30 vagas genéricas.</p></details>
+<footer>Guia da skill vagas-linkedin. Se algo travar, descreva o erro no chat e o Claude resolve.</footer>
+</div>
+<script>function cp(b){const t=b.parentElement.firstChild.textContent;const ok=()=>{b.textContent='Copiado';setTimeout(()=>b.textContent='Copiar',1200)};try{navigator.clipboard.writeText(t).then(ok,ok)}catch(e){ok()}}</script>
+</body></html>

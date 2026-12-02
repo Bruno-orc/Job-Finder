@@ -1,0 +1,168 @@
+{
+  "name": "Maria Exemplo",
+  "headline": "Analista de Marketing Digital",
+  "location": "São Paulo, SP",
+  "remote_ok": true,
+  "target_titles": [
+    "Analista de Marketing Digital",
+    "Analista de Performance"
+  ],
+  "seniority": "pleno",
+  "years_experience": 5,
+  "skills": [
+    "Google Ads",
+    "Meta Ads",
+    "SEO",
+    "Google Analytics 4",
+    "Looker Studio",
+    "CRM",
+    "E-mail marketing",
+    "Teste A/B",
+    "SQL básico"
+  ],
+  "languages": [
+    "Português (nativo)",
+    "Inglês (intermediário)"
+  ],
+  "summary": "Analista de marketing digital com 5 anos de experiência em mídia paga, SEO e CRM, focada em reduzir custo de aquisição e aumentar receita recorrente.",
+  "experiences": [
+    {
+      "role": "Analista de Performance",
+      "company": "Empresa Fictícia A",
+      "period": "2022 – atual",
+      "bullets": [
+        "Reduzi o CAC em 28% reestruturando campanhas no Google Ads.",
+        "Montei dashboard no Looker Studio usado por 3 áreas.",
+        "Conduzi testes A/B de páginas que elevaram a conversão em 15%."
+      ]
+    },
+    {
+      "role": "Analista de Marketing Jr.",
+      "company": "Empresa Fictícia B",
+      "period": "2019 – 2022",
+      "bullets": [
+        "Cuidei do e-mail marketing para uma base de 80 mil contatos.",
+        "Otimizei 40 páginas para SEO, dobrando o tráfego orgânico em 12 meses."
+      ]
+    }
+  ],
+  "education": [
+    "Bacharelado em Publicidade · Universidade Exemplo · 2015 – 2019"
+  ],
+  "contacts": {
+    "email": "maria@exemplo.com",
+    "phone": "(11) 90000-0000",
+    "linkedin": "linkedin.com/in/maria-exemplo",
+    "portfolio": ""
+  },
+  "form_answers": {
+    "salary_expectation": "",
+    "availability": "30 dias",
+    "work_authorization": "Brasileira",
+    "city": "São Paulo, SP",
+    "how_found": "LinkedIn"
+  },
+  "preferences": {
+    "titles": [
+      "Analista de Marketing Digital",
+      "Analista de Performance"
+    ],
+    "locations": [
+      "São Paulo",
+      "Campinas"
+    ],
+    "state": "SP",
+    "work_modes": [
+      "remoto",
+      "híbrido"
+    ],
+    "min_salary": "",
+    "max_age_days": 14,
+    "avoid_words": [],
+    "avoid_companies": [],
+    "company_size": "qualquer"
+  },
+  "theme_color": "#f26a1b",
+  "registry_label": "",
+  "lexicon": [
+    "google ads",
+    "meta ads",
+    "seo",
+    "ga4",
+    "crm",
+    "cac",
+    "roas",
+    "teste a/b",
+    "sql",
+    "looker studio"
+  ],
+  "resume": {
+    "name": "Maria Exemplo",
+    "headline": "Analista de Marketing Digital",
+    "contact": {
+      "email": "maria@exemplo.com",
+      "phone": "(11) 90000-0000",
+      "city": "São Paulo, SP",
+      "linkedin": "linkedin.com/in/maria-exemplo",
+      "registry": ""
+    },
+    "summary": "Analista de marketing digital com 5 anos de experiência em mídia paga, SEO e CRM, focada em reduzir custo de aquisição e aumentar receita recorrente.",
+    "skills": [
+      "Google Ads",
+      "Meta Ads",
+      "SEO",
+      "Google Analytics 4",
+      "Looker Studio",
+      "CRM",
+      "E-mail marketing",
+      "Teste A/B",
+      "SQL básico"
+    ],
+    "experiences": [
+      {
+        "role": "Analista de Performance",
+        "company": "Empresa Fictícia A",
+        "period": "2022 – atual",
+        "bullets": [
+          "Reduzi o CAC em 28% reestruturando campanhas no Google Ads.",
+          "Montei dashboard no Looker Studio usado por 3 áreas.",
+          "Conduzi testes A/B de páginas que elevaram a conversão em 15%."
+        ]
+      },
+      {
+        "role": "Analista de Marketing Jr.",
+        "company": "Empresa Fictícia B",
+        "period": "2019 – 2022",
+        "bullets": [
+          "Cuidei do e-mail marketing para uma base de 80 mil contatos.",
+          "Otimizei 40 páginas para SEO, dobrando o tráfego orgânico em 12 meses."
+        ]
+      }
+    ],
+    "education": [
+      "Bacharelado em Publicidade · Universidade Exemplo · 2015 – 2019"
+    ],
+    "extras": [
+      "Certificação Google Analytics 4",
+      "Curso de SQL para análise de dados"
+    ],
+    "languages": "Inglês intermediário"
+  },
+  "remote_areas": [
+    "Marketing de performance",
+    "SEO",
+    "CRM e e-mail marketing"
+  ],
+  "categories": [
+    {
+      "key": "performance",
+      "label": "Performance e mídia"
+    },
+    {
+      "key": "conteudo",
+      "label": "Conteúdo e SEO"
+    }
+  ],
+  "industry_companies": [],
+  "industry_tips": []
+}

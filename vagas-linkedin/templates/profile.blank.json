@@ -1,0 +1,33 @@
+{
+  "name": "",
+  "headline": "",
+  "location": "",
+  "remote_ok": true,
+  "target_titles": [],
+  "seniority": "",
+  "years_experience": 0,
+  "skills": [],
+  "languages": [],
+  "summary": "",
+  "experiences": [],
+  "education": [],
+  "contacts": {"email": "", "phone": "", "linkedin": "", "portfolio": ""},
+  "form_answers": {
+    "salary_expectation": "",
+    "availability": "",
+    "work_authorization": "",
+    "city": "",
+    "how_found": "LinkedIn"
+  },
+  "preferences": {
+    "titles": [],
+    "locations": [],
+    "work_modes": [],
+    "min_salary": "",
+    "max_age_days": 14,
+    "avoid_words": [],
+    "avoid_companies": [],
+    "company_size": "qualquer"
+  },
+  "theme_color": "#f26a1b"
+}

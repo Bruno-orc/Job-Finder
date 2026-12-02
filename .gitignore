@@ -1,0 +1,14 @@
+# Dados pessoais: nunca versionar
+vagas/
+*.pdf
+*.docx
+profile.json
+jobs.json
+painel.html
+*.backup*.json
+__pycache__/
+.env
+# exceção: o exemplo fictício
+!exemplo/
+!exemplo/*.json
+!exemplo/painel-exemplo.html

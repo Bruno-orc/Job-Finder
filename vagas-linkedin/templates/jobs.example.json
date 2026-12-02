@@ -1,0 +1,119 @@
+[
+  {
+    "id": "exemplo-1",
+    "title": "Analista de Marketing Digital Pleno",
+    "company": "Loja Modelo",
+    "location": "São Paulo, SP",
+    "work_mode": "híbrido",
+    "salary": "R$ 6.500",
+    "url": "https://example.com/vaga-1",
+    "source": "Gupy",
+    "posted": "2026-11-18",
+    "apply_type": "external_ats",
+    "ats": "gupy",
+    "description": "Buscamos analista para gerir campanhas de Google Ads e Meta Ads, analisar resultados no Google Analytics e reportar em Looker Studio. Desejável SQL e inglês.",
+    "keywords": [
+      "Google Ads",
+      "Meta Ads",
+      "Google Analytics",
+      "Looker Studio",
+      "SQL",
+      "inglês",
+      "Power BI"
+    ],
+    "tailored": {
+      "summary": "Analista de performance com 4 anos em Google Ads e Meta Ads, com foco em reduzir CAC e reportar resultado em Looker Studio.",
+      "highlights": [
+        "Reduzi o CAC em 28% reestruturando campanhas no Google Ads",
+        "Montei dashboard no Looker Studio usado por 3 áreas"
+      ],
+      "gaps": [
+        "Power BI: não consta no perfil. Citar Looker Studio como equivalente e estudar o básico."
+      ],
+      "cover_letter": "Olá, equipe da Loja Modelo. Vi que vocês buscam alguém para campanhas e relatórios. No último cargo cortei o CAC em 28% e montei o painel que três áreas passaram a usar toda semana. Gostaria de conversar sobre como aplicar isso aí.",
+      "resume_file": "vagas/curriculos/Maria_Loja-Modelo.pdf"
+    },
+    "applicants": 18,
+    "hiring_signals": [
+      "empresa contratando 5 vagas",
+      "salário informado"
+    ],
+    "direct_posting": true,
+    "contact": "Ana (recrutadora) no LinkedIn",
+    "status_active": "ativa",
+    "checked_at": "2026-11-19"
+  },
+  {
+    "id": "exemplo-2",
+    "title": "Growth Marketing Sênior",
+    "company": "Startup Beta",
+    "location": "Remoto",
+    "work_mode": "remoto",
+    "salary": "",
+    "url": "https://www.linkedin.com/jobs/view/0000000000",
+    "source": "LinkedIn",
+    "posted": "2026-11-18",
+    "apply_type": "linkedin_easy",
+    "ats": "linkedin",
+    "description": "Liderar experimentos de growth, SQL avançado, Python, funil de produto, inglês fluente.",
+    "keywords": [
+      "SQL",
+      "Python",
+      "growth",
+      "experimentos",
+      "inglês fluente",
+      "liderança"
+    ],
+    "tailored": {},
+    "applicants": 240,
+    "status_active": "nao_verificada",
+    "active_note": "LinkedIn pediu login"
+  },
+  {
+    "id": "exemplo-3",
+    "title": "Especialista em Tráfego Pago",
+    "company": "Agência Gama",
+    "location": "Remoto",
+    "work_mode": "remoto",
+    "salary": "R$ 5.800",
+    "url": "https://example.com/vaga-3",
+    "source": "Lever",
+    "posted": "2026-11-10",
+    "apply_type": "external_ats",
+    "ats": "lever",
+    "applicants": 62,
+    "hiring_signals": [
+      "empresa crescendo"
+    ],
+    "status_active": "ativa",
+    "checked_at": "2026-11-19",
+    "description": "Gestão de tráfego pago em Meta Ads e Google Ads para e-commerce, relatórios semanais.",
+    "keywords": [
+      "Meta Ads",
+      "Google Ads",
+      "e-commerce",
+      "relatórios",
+      "Google Analytics"
+    ],
+    "tailored": {}
+  },
+  {
+    "id": "exemplo-4",
+    "title": "Analista de Mídia Paga",
+    "company": "Marca Delta",
+    "location": "São Paulo, SP",
+    "work_mode": "presencial",
+    "url": "https://example.com/vaga-4",
+    "source": "Gupy",
+    "posted": "2026-09-30",
+    "apply_type": "external_ats",
+    "ats": "gupy",
+    "status_active": "encerrada",
+    "active_note": "texto de vaga encerrada",
+    "description": "Vaga encerrada de exemplo.",
+    "keywords": [
+      "Google Ads"
+    ],
+    "tailored": {}
+  }
+]
