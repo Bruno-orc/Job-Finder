@@ -34,6 +34,7 @@ details.box{background:var(--card);border:1px solid var(--line);border-radius:12
 details.box summary{cursor:pointer;font-weight:600}
 .tier{display:inline-block;font-size:11px;font-weight:700;padding:2px 8px;border-radius:99px;margin-left:6px;color:#fff;vertical-align:middle}
 .tier.A{background:#1f9d55}.tier.B{background:#2f7fd1}.tier.C{background:#b7791f}
+.box a{color:var(--acc)}
 .tip{background:color-mix(in srgb,#b7791f 14%,transparent);border-left:3px solid #b7791f;padding:8px 12px;border-radius:6px;margin:6px 0;font-size:13px}
 .info{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px;margin:12px 0}
 .info div{border:1px solid var(--line);border-radius:10px;padding:8px 10px}.info span{display:block;font-size:11px;opacity:.7}.info b{font-size:14px}
@@ -113,6 +114,7 @@ ol,ul{margin:6px 0 0 18px;padding:0}li{margin:3px 0}
 <div id="ban"></div>
 <nav class="nav" id="nav"><button data-pg="vagas" aria-selected="true">Vagas</button><button data-pg="ind" aria-selected="false">Indústria e empresas</button><button data-pg="src" aria-selected="false">Onde procurar mais</button></nav>
 <section class="page" id="pg-vagas">
+<div id="plan"></div>
 <section class="kpis" id="kpis"></section>
 <div class="trustlegend" id="trustlegend"></div>
 <div class="funnel" id="fun"></div><div class="legend" id="leg"></div>
@@ -317,7 +319,16 @@ function kpis(){const J=D.jobs,ab=J.filter(j=>j.active==='ativa').length,cf=J.fi
  const empty=!baseResume.experiences.some(e=>e.role)&&!baseResume.summary.trim();
  $('ban').replaceChildren(...(empty?[el('div',{class:'banner'},el('b',{},'Seu currículo ainda está vazio. '),'Abra qualquer vaga, vá na aba ',el('b',{},'Currículo'),' e preencha, ou mande o currículo no chat que eu preencho para você. Enquanto estiver vazio, as notas ficam baixas.')]:[]))}
 /* ---------- lista ---------- */
-function renderList(){kpis();
+function plan(){const box=$('plan');const act=D.jobs.filter(j=>j.active!=='encerrada'&&(j.trust!=='pista'));
+ const go=j=>{cur=j.id;tab='vaga';document.body.classList.add('sel');scrollTo(0,0);renderList();renderDetail()};
+ const li=(j,extra)=>el('li',{},el('a',{href:'#',onclick:e=>{e.preventDefault();go(j)}},j.title+' · '+j.company),extra?el('span',{class:'m'},' — '+extra):null);
+ const top=act.filter(j=>!status[j.id]).map(j=>({j,c:calc(j).chance})).sort((a,b)=>b.c-a.c).slice(0,3);
+ const closing=act.filter(j=>j.deadline&&!['Candidatado','Entrevista','Oferta','Recusada','Descartada'].includes(status[j.id])).map(j=>({j,d:Math.ceil((new Date(j.deadline+'T23:59:59')-new Date())/864e5)})).filter(x=>x.d>=0&&x.d<=7).sort((a,b)=>a.d-b.d).slice(0,5);
+ const fu=D.jobs.filter(needFollow),nw=act.filter(j=>isNew(j)&&!status[j.id]).length;
+ const sec=(t,items)=>items.length?el('div',{style:'min-width:240px;flex:1'},el('h3',{style:'margin:0 0 4px;font-size:12px;text-transform:uppercase;letter-spacing:.06em;color:var(--mute)'},t),el('ul',{style:'margin:0 0 0 16px'},items)):null;
+ const parts=[sec('Candidate-se hoje (melhor chance)',top.map(x=>li(x.j,'chance '+x.c))),sec('Fecham em até 7 dias',closing.map(x=>li(x.j,x.d===0?'hoje':'em '+x.d+' dia(s)'))),sec('Cobrar retorno',fu.slice(0,4).map(j=>li(j,'candidatou há '+daysSince(statusAt[j.id])+' dias')))].filter(Boolean);
+ box.replaceChildren(parts.length?el('details',{class:'box',open:''},el('summary',{},'Seu plano de hoje'+(nw?' · '+nw+' vaga(s) nova(s)':'')),el('div',{style:'display:flex;gap:18px;flex-wrap:wrap;margin-top:8px'},...parts),el('p',{class:'m',style:'margin:8px 0 0'},'Candidatar-se logo depois da publicação aumenta a chance. Prefira 3 candidaturas bem adaptadas a 20 genéricas.')):el('span'))}
+function renderList(){kpis();plan();
  const cn={remoto:0,hibrido:0,presencial:0,nd:0};D.jobs.filter(j=>j.active!=='encerrada').forEach(j=>cn[wmode(j)]++);
  $('wmcount').replaceChildren(...[['','Todas',D.jobs.filter(j=>j.active!=='encerrada').length],['remoto','Home office',cn.remoto],['hibrido','Híbrido',cn.hibrido],['presencial','Presencial',cn.presencial],['nd','A confirmar',cn.nd]].map(([k,l,n])=>el('button',{class:'chip wm '+k,style:'cursor:pointer;border:1px solid var(--line)',onclick:()=>{$('wm').value=k;renderList()}},l+' · '+n)));const L=$('list');L.replaceChildren();const f=flt.value,mn=+$('min').value,sh=$('old').checked,sp=$('pist').checked,so=$('srt').value;
  const rows=D.jobs.map(j=>({j,c:calc(j)})).filter(({j,c})=>(sh||j.active!=='encerrada')&&(sp||j.trust!=='pista'||j.active==='encerrada'&&sh)&&c.chance>=mn&&(!$('wm').value||wmode(j)===$('wm').value)&&(!$('cat').value||(j.category||DEFCAT)===$('cat').value)&&(!$('q').value.trim()||(j.title+' '+j.company+' '+j.location).toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'').includes($('q').value.trim().toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'')))&&(!f||(f==='_new'?!status[j.id]:status[j.id]===f)))

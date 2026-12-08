@@ -6,6 +6,7 @@ Lê profile.preferences (titles, locations, state, avoid_words). Pausa entre ped
 A Gupy publica prazo, modalidade e data: a vaga já entra como 'ativa' (estado oficial). Descrição completa: abra o link.
 """
 import argparse
+import base64
 import datetime as dt
 import json
 import re
@@ -44,6 +45,43 @@ def fetch_list(term, state, city, page):
     return lst.get("data", []), (lst.get("pagination") or {}).get("total", 0)
 
 
+def fetch_next_data(url):
+    req = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0 (vagas-linkedin gupy list)"})
+    with urllib.request.urlopen(req, timeout=30) as r:
+        html = r.read(3_000_000).decode("utf-8", "ignore")
+    m = re.search(r'<script id="__NEXT_DATA__"[^>]*>(.*?)</script>', html, re.S)
+    if not m:
+        raise RuntimeError("página sem dados")
+    return json.loads(m.group(1))["props"]["pageProps"]
+
+
+def fetch_remote(term):
+    """Busca da Gupy filtrada só em vagas 100% remotas."""
+    url = "https://portal.gupy.io/job-search/term=" + urllib.parse.quote(term) + "&workplaceTypes[]=remote"
+    lst = fetch_next_data(url)["initialJobList"]
+    return lst.get("data", [])
+
+
+def career_jobs(sub):
+    """Todas as vagas abertas de uma empresa que usa a Gupy (https://EMPRESA.gupy.io)."""
+    pp = fetch_next_data(f"https://{sub}.gupy.io/")
+    name = (pp.get("careerPage") or {}).get("name", sub)
+    out = []
+    for g in pp.get("jobs", []):
+        a = (g.get("workplace") or {}).get("address") or {}
+        raw = json.dumps({"jobId": g["id"], "source": "gupy_portal"}, separators=(",", ":")).encode()
+        out.append({"name": g.get("title", ""), "careerPageName": name, "city": a.get("city", ""), "state": a.get("state", ""),
+                    "workplaceType": (g.get("workplace") or {}).get("workplaceType"),
+                    "jobUrl": f"https://{sub}.gupy.io/job/" + base64.b64encode(raw).decode(),
+                    "description": g.get("department", ""), "applicationDeadline": "", "publishedDate": ""})
+    return out
+
+
+def kw_match(name, words):
+    n = jobs_lib.norm(name)
+    return any(jobs_lib.norm(w) in n for w in words if jobs_lib.norm(w))
+
+
 def relevant(name, titles, avoid):
     n = jobs_lib.norm(name)
     if any(jobs_lib.norm(a) and jobs_lib.norm(a) in n for a in avoid):
@@ -55,7 +93,7 @@ def relevant(name, titles, avoid):
     return False
 
 
-def to_job(g, today):
+def to_job(g, today, category=""):
     st = UF.get(g.get("state", ""), g.get("state", ""))
     return {
         "title": g.get("name", "").strip(), "company": g.get("careerPageName", "").strip(),
@@ -64,6 +102,7 @@ def to_job(g, today):
         "deadline": (g.get("applicationDeadline") or "")[:10], "description": (g.get("description") or "").strip(),
         "ats": "gupy", "apply_type": "ats", "direct_posting": True,
         "status_active": "ativa", "active_note": "Gupy: lista pública de vagas abertas", "checked_at": today, "first_seen": today,
+        **({"category": category} if category else {}),
         "note": "Entrou pela busca da Gupy. Abra o anúncio e cole o texto completo para refinar as palavras-chave.",
     }
 
@@ -104,6 +143,34 @@ def main():
                     time.sleep(1.5)
                     if page * 12 >= total:
                         break
+        # vagas 100% remotas (home office)
+        rareas = p.get("remote_areas", [])
+        rwords = [w for a_ in rareas + titles for w in jobs_lib.norm(a_).split() if len(w) > 5 and w not in ("home", "office", "remoto")]
+        for term in (rareas[:6] or titles[:2]):
+            for g in fetch_remote(term):
+                if not kw_match(g.get("name", ""), rwords):
+                    continue
+                u = jobs_lib.canon_url(g.get("jobUrl", ""))
+                if u and u not in known:
+                    known.add(u)
+                    new.append(to_job(g, today, p.get("remote_category", "")))
+            time.sleep(1.5)
+        # páginas de carreira de empresas escolhidas (ex.: indústria farmacêutica)
+        ckw = p.get("company_keywords") or [w for t in titles for w in jobs_lib.norm(t).split() if len(w) > 5]
+        for comp in p.get("gupy_companies", []):
+            sub, cat = (comp, "") if isinstance(comp, str) else (comp.get("sub", ""), comp.get("category", ""))
+            if not sub:
+                continue
+            for g in career_jobs(sub):
+                if not kw_match(g.get("name", ""), ckw):
+                    continue
+                if g.get("workplaceType") != "remote" and state and g.get("state") != state:
+                    continue
+                u = jobs_lib.canon_url(g.get("jobUrl", ""))
+                if u and u not in known:
+                    known.add(u)
+                    new.append(to_job(g, today, cat))
+            time.sleep(1.5)
     except (urllib.error.URLError, RuntimeError, TimeoutError) as e:
         print("Parei:", type(e).__name__, e, "(o que já foi lido foi mantido)")
     for j in new:

@@ -167,3 +167,7 @@ O painel já faz estas conferências; use-as ao adaptar o currículo e explique 
 
 ## Leitura automática do texto oficial (Gupy)
 Ao conferir uma vaga da Gupy, `check_active.py` guarda o texto completo (sobre a vaga, responsabilidades, requisitos, benefícios) e as **etapas do processo** (`steps`). Em seguida o `refresh.py` extrai as `keywords` (exigidas) e `nice` (desejáveis) e grava `keywords_source: "auto"`. Salário citado no texto vira `salary`. Palavras que você editou à mão (`keywords_source` diferente de `auto`/`tipico`) nunca são sobrescritas. O painel mostra as etapas, o que é desejável e um botão **Calendário (.ics)** com prazos e datas de follow-up. Dá para agrupar a lista por empresa.
+
+## Mais fontes oficiais e plano do dia
+- `gupy_search.py` também busca **vagas 100% remotas** da Gupy (uma busca por área em `profile.remote_areas`; categoria em `profile.remote_category`) e lê as **páginas de carreira** de empresas que usam a Gupy: `profile.gupy_companies` = `[{"sub": "eurofarma", "category": "industria"}]` (o `sub` é o início de `sub.gupy.io`; teste abrindo a página). `profile.company_keywords` filtra os cargos de interesse. Só entram vagas do estado do usuário ou remotas. Nem toda empresa usa a Gupy: as outras ficam na aba "Indústria e empresas".
+- O painel abre com **Seu plano de hoje**: as 3 melhores vagas para candidatar, as que fecham em 7 dias e as candidaturas para cobrar retorno.

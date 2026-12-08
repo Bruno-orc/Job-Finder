@@ -28,6 +28,8 @@ Depois reabra o Claude Code e digite `/vagas-linkedin`. (Requer Node.js. Se pref
 | 🔎 **Buscas turbinadas** | LinkedIn nas últimas 24 h, candidatura simplificada, remoto e híbrido; posts de recrutadores; busca nos sistemas das empresas (Gupy, Solides, Pandapé, InHire…); alertas por e-mail. |
 | 🤖 **Vagas novas sozinhas** | `refresh.py --discover` traz vagas abertas da Gupy por cargo e cidade, confere tudo e gera `resumo.md`. Dá para agendar todo dia. |
 | 📖 **Texto oficial lido sozinho** | Para vagas da Gupy, traz requisitos, benefícios, **etapas do processo**, palavras exigidas x desejáveis e salário citado. |
+| 🎯 **Plano do dia** | Ao abrir, o painel mostra as 3 melhores vagas para candidatar hoje, prazos de 7 dias e retornos a cobrar. |
+| 🏭 **Empresas e home office na Gupy** | Lê a página de carreira de empresas escolhidas e a busca só de vagas 100% remotas. |
 | 📅 **Calendário** | Baixe um `.ics` com prazos de inscrição e datas para cobrar retorno. |
 | 🛡️ **Anti-golpe** | Avisa quando o anúncio pede dinheiro antes, promete ganho fácil ou pede documento e senha. |
 | ⚡ **Atualização em 1 comando** | `refresh.py` remove repetidas, confere tudo em paralelo, refaz o painel e mostra: vagas novas, encerradas e prazos que vencem em 7 dias. |
