@@ -53,6 +53,21 @@ def enrich(jobs, p):
     """Preenche palavras-chave (exigidas x desejáveis) e salário a partir do texto oficial da vaga."""
     vocab = list(p.get("lexicon", [])) + list(p.get("skills", []))
     n = 0
+    # sinal de contratação: empresa com várias vagas abertas
+    open_by_co = {}
+    for j in jobs:
+        if j.get("status_active") == "ativa" and j.get("company"):
+            open_by_co[jobs_lib.norm(j["company"])] = open_by_co.get(jobs_lib.norm(j["company"]), 0) + 1
+    refs = p.get("salary_ref_by_category") or {}
+    for j in jobs:
+        c = open_by_co.get(jobs_lib.norm(j.get("company", "")), 0)
+        sigs = [x for x in (j.get("hiring_signals") or []) if not x.startswith("Várias vagas abertas (")]
+        if c >= 3:
+            sigs.append(f"Várias vagas abertas ({c})")
+        j["hiring_signals"] = sigs
+        r = refs.get(j.get("category") or "")
+        if r and not j.get("salary") and not j.get("salary_ref"):
+            j["salary_ref"], j["salary_ref_short"] = r.get("text", ""), r.get("short", "")
     for j in jobs:
         txt = j.get("description", "")
         if len(txt) < 300 or j.get("keywords_source") not in (None, "", "auto", "tipico") or (j.get("keywords") and j.get("keywords_source") != "auto" and j.get("keywords_source") != "tipico"):

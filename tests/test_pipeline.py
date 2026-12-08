@@ -106,3 +106,14 @@ class Text(unittest.TestCase):
         self.assertIn("- item", T.html_text("<ul><li>item</li></ul>"))
         self.assertEqual(T.find_salary("Salário: R$ 5.003,00 mensal"), "R$ 5.003,00")
         self.assertEqual(T.find_salary("Vale R$ 30 por dia"), "")
+
+
+class Enrich(unittest.TestCase):
+    def test_hiring_signal_and_salary_ref(self):
+        jobs = [{"company": "Acme", "title": "A", "status_active": "ativa", "category": "farmacia"} for _ in range(3)]
+        jobs.append({"company": "Solo", "title": "B", "status_active": "ativa", "category": "farmacia", "salary": "R$ 5.000"})
+        refresh.enrich(jobs, {"salary_ref_by_category": {"farmacia": {"text": "ref", "short": "≈ R$ 1"}}})
+        self.assertTrue(any("Várias vagas abertas (3)" in s for s in jobs[0]["hiring_signals"]))
+        self.assertEqual(jobs[0]["salary_ref_short"], "≈ R$ 1")
+        self.assertNotIn("salary_ref", jobs[3])  # salário real não é trocado por referência
+        self.assertEqual(jobs[3]["hiring_signals"], [])

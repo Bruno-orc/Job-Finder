@@ -88,5 +88,6 @@ MIT. Veja [LICENSE](LICENSE).
 - Selo **NOVA**, ordenação por salário e por prazo, anotações, follow-up e exportação em planilha.
 - Busca automática de vagas da Gupy, alerta anti-golpe, palavras desejáveis x exigidas e preparação de entrevista.
 - Leitura automática do texto oficial da Gupy (requisitos, etapas), calendário `.ics`, agrupar por empresa e dica de verbos de ação.
+- `doctor.py` (diagnóstico), sinal "várias vagas abertas", salário de referência por categoria e links para pesquisar a empresa.
 - Backup do painel alimenta o resumo diário (follow-ups).
-- Testes automáticos (16): `python -m unittest discover tests`.
+- Testes automáticos (17) e verificação no GitHub Actions: `python -m unittest discover tests`.

@@ -26,6 +26,7 @@ Transforma busca de emprego em um funil: **vagas → pontuação → currículo 
 | Preencher formulário no navegador | `agent-browser` |
 | Painel | `scripts/build_panel.py` desta skill |
 | Vagas novas da Gupy | `scripts/gupy_search.py --workspace vagas` (lista pública de vagas abertas, com prazo e modalidade) |
+| Diagnóstico | `scripts/doctor.py --workspace vagas` (programas, arquivos, perfil e acesso às fontes) |
 | Atualização completa | `scripts/refresh.py --workspace vagas` (limpa repetidas, confere em paralelo, refaz o painel e mostra o que mudou) |
 
 Se alguma não estiver instalada: `npx skills add <dono/repo@skill> -g -y` (descobertas com `find-skills`).
@@ -171,3 +172,8 @@ Ao conferir uma vaga da Gupy, `check_active.py` guarda o texto completo (sobre a
 ## Mais fontes oficiais e plano do dia
 - `gupy_search.py` também busca **vagas 100% remotas** da Gupy (uma busca por área em `profile.remote_areas`; categoria em `profile.remote_category`) e lê as **páginas de carreira** de empresas que usam a Gupy: `profile.gupy_companies` = `[{"sub": "eurofarma", "category": "industria"}]` (o `sub` é o início de `sub.gupy.io`; teste abrindo a página). `profile.company_keywords` filtra os cargos de interesse. Só entram vagas do estado do usuário ou remotas. Nem toda empresa usa a Gupy: as outras ficam na aba "Indústria e empresas".
 - O painel abre com **Seu plano de hoje**: as 3 melhores vagas para candidatar, as que fecham em 7 dias e as candidaturas para cobrar retorno.
+
+## Sinais automáticos e conferência da empresa
+- `refresh.py` marca "Várias vagas abertas (N)" quando a empresa tem 3 ou mais vagas ativas (sobe o potencial da vaga) e aplica `profile.salary_ref_by_category` (`{"farmacia": {"short": "≈ R$ 4.800", "text": "..."}}`) às vagas sem salário. O texto deve dizer que é **referência de mercado, não o salário da vaga**, e citar a fonte. Salário real nunca é substituído.
+- Cada vaga mostra links para pesquisar a empresa (avaliações, Reclame Aqui, CNPJ, notícias). Peça ao usuário para conferir antes de enviar documentos.
+- Em dúvida sobre a instalação, rode `doctor.py`.
