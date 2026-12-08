@@ -13,6 +13,8 @@ import re
 import unicodedata
 from pathlib import Path
 
+from jobs_lib import salary_num
+
 HERE = Path(__file__).resolve().parent
 
 
@@ -323,7 +325,9 @@ def main():
             "ready": bool(t.get("summary") and t.get("cover_letter")),
             "keywords": j.get("keywords") or m + miss, "kw_source": j.get("keywords_source", ""),
             "note": j.get("note", ""), "ats_name": j.get("ats", ""), "category": j.get("category", ""),
-            "deadline": j.get("deadline", ""),
+            "deadline": j.get("deadline", ""), "first_seen": j.get("first_seen", ""),
+            "salary_num": salary_num(j.get("salary", "")) or salary_num(j.get("salary_ref_short", "")),
+            "salary_real": bool(salary_num(j.get("salary", ""))),
             "salary_ref": j.get("salary_ref", ""), "salary_ref_short": j.get("salary_ref_short", ""),
             "trust": ("oficial" if j.get("status_active") == "ativa" and ".gupy.io/job/" in j.get("url", "")
                       else "lida" if j.get("status_active") == "ativa" else "pista"),

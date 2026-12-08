@@ -25,6 +25,7 @@ Transforma busca de emprego em um funil: **vagas → pontuação → currículo 
 | Humanizar texto em português | `humanizer-ptbr` (inglês: `humanizer`) |
 | Preencher formulário no navegador | `agent-browser` |
 | Painel | `scripts/build_panel.py` desta skill |
+| Atualização completa | `scripts/refresh.py --workspace vagas` (limpa repetidas, confere em paralelo, refaz o painel e mostra o que mudou) |
 
 Se alguma não estiver instalada: `npx skills add <dono/repo@skill> -g -y` (descobertas com `find-skills`).
 
@@ -133,3 +134,14 @@ Rode `linkedin-personal-branding` no perfil do usuário: headline com cargo + pa
 ## Referências
 - `references/adaptacao-curriculo.md`: regras de adaptação e ATS.
 - `references/formularios-e-automacao.md`: campos comuns e armadilhas por ATS.
+
+
+## Rotina de atualização (modo "atualizar")
+Quando o usuário pedir "atualizar", "tem vaga nova?" ou voltar dias depois, **não refaça tudo**:
+1. `python <skill>/scripts/refresh.py --workspace vagas` — remove vagas repetidas (mesmo link limpo ou mesmo cargo+empresa+cidade), confere as abertas em paralelo (4 por vez, com 1 nova tentativa em 429/5xx), refaz o painel e imprime o resumo: novas hoje, encerradas, que voltaram a ser pista e inscrições que fecham em 7 dias.
+2. Só depois busque vagas novas (Gupy e LinkedIn público) e acrescente no `jobs.json`; rode `refresh.py` de novo. Vagas conferidas hoje são puladas (`--force` reconfere).
+3. Relate ao usuário apenas o que mudou. Vaga nova ganha o selo NOVA por 3 dias (`first_seen`).
+4. Se alguma candidatura está "Candidatado" há 7 dias ou mais, o painel mostra "cobrar retorno" e oferece mensagem de follow-up (1 a 2 semanas sem resposta; no máximo 2 follow-ups). Depois de entrevista, agradecer em até 24 h.
+5. Peso de tempo: candidatar-se nos primeiros dias da publicação rende mais; o painel já pesa o frescor.
+
+O painel também tem: ordenar por maior salário e por prazo mais próximo, anotações por vaga, exportar planilha (CSV) das candidaturas, atalhos `/` (buscar) e `j`/`k` (próxima/anterior vaga).

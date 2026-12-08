@@ -8,6 +8,12 @@ Uma *skill* para o **Claude Code** que procura vagas, **confirma se ainda estão
 
 ![Painel de vagas](docs/imgs/01-painel-vagas.png)
 
+## Instalação rápida (1 comando)
+```
+npx skills add Bruno-orc/Job-Finder --skill vagas-linkedin -g -y
+```
+Depois reabra o Claude Code e digite `/vagas-linkedin`. (Requer Node.js. Se preferir, veja a instalação manual abaixo.)
+
 ## O que ela faz
 | | |
 |---|---|
@@ -18,6 +24,8 @@ Uma *skill* para o **Claude Code** que procura vagas, **confirma se ainda estão
 | 💰 **Salário** | Mostra o salário do anúncio ou, se faltar, uma **referência de mercado com a fonte** (sempre rotulada como referência). |
 | 🏠 **Modalidade** | Home office, híbrido ou presencial, com filtros e contadores. |
 | 🌗 **Visual** | Modo dia e noite, abas, agrupamento por tipo, modalidade ou cidade, e prazo de inscrição (vermelho quando falta pouco). |
+| ⚡ **Atualização em 1 comando** | `refresh.py` remove repetidas, confere tudo em paralelo, refaz o painel e mostra: vagas novas, encerradas e prazos que vencem em 7 dias. |
+| ⏰ **Funil e follow-up** | Status por vaga com data, aviso "cobrar retorno" após 7 dias, mensagem pronta, anotações, **exportar planilha (CSV)** e atalhos de teclado. |
 | 🔒 **Privacidade** | Seus dados ficam numa pasta local (`vagas/`). Nada é enviado a lugar nenhum. |
 
 ## Instalação (5 minutos)
@@ -64,3 +72,10 @@ exemplo/               painel de demonstração com dados fictícios
 
 ## Licença
 MIT. Veja [LICENSE](LICENSE).
+
+
+## Novidades (dezembro de 2026)
+- `refresh.py`: um comando limpa repetidas, confere as vagas em paralelo e mostra o que mudou.
+- Remoção de vagas duplicadas (mesmo link sem rastreadores ou mesmo cargo, empresa e cidade).
+- Selo **NOVA**, ordenação por salário e por prazo, anotações, follow-up e exportação em planilha.
+- Testes automáticos: `python -m unittest discover tests`.

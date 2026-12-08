@@ -9,7 +9,9 @@ import argparse
 import datetime as dt
 import json
 import re
+import time
 import urllib.error
+from concurrent.futures import ThreadPoolExecutor
 import urllib.request
 from pathlib import Path
 
@@ -21,12 +23,28 @@ CLOSED = [
 ]
 
 
+def fetch(url, limit, timeout):
+    """Baixa a página com 1 nova tentativa em erro de rede ou 429/5xx (espera curta)."""
+    req = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0 (vagas-linkedin link check)"})
+    for attempt in (1, 2):
+        try:
+            with urllib.request.urlopen(req, timeout=timeout) as r:
+                return r.read(limit).decode("utf-8", "ignore"), r.geturl()
+        except urllib.error.HTTPError as e:
+            if attempt == 1 and e.code in (429, 500, 502, 503, 504):
+                time.sleep(3)
+                continue
+            raise
+        except (urllib.error.URLError, TimeoutError, OSError):
+            if attempt == 2:
+                raise
+            time.sleep(2)
+
+
 def check_gupy(url):
     """Páginas da Gupy trazem o estado oficial da vaga (status, prazo, modalidade) num JSON público."""
-    req = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0 (vagas-linkedin link check)"})
     try:
-        with urllib.request.urlopen(req, timeout=25) as r:
-            html = r.read(2_000_000).decode("utf-8", "ignore")
+        html, _ = fetch(url, 2_000_000, 25)
     except urllib.error.HTTPError as e:
         return ("encerrada", f"Gupy HTTP {e.code}", {}) if e.code in (404, 410) else ("nao_verificada", f"Gupy HTTP {e.code}", {})
     except Exception as e:
@@ -67,11 +85,9 @@ def check_gupy(url):
 def check(url):
     if not url.startswith(("http://", "https://")):
         return "nao_verificada", "link inválido"
-    req = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0 (vagas-linkedin link check)"})
     try:
-        with urllib.request.urlopen(req, timeout=20) as r:
-            body = r.read(400_000).decode("utf-8", "ignore").lower()
-            final = r.geturl().lower()
+        body, final = fetch(url, 400_000, 20)
+        body, final = body.lower(), final.lower()
     except urllib.error.HTTPError as e:
         if e.code in (404, 410):
             return "encerrada", f"HTTP {e.code}"
@@ -86,35 +102,51 @@ def check(url):
     return "nao_verificada", "o link abre, mas o site não informa se a vaga ainda está aberta: confirme lendo o anúncio"
 
 
+def one(j, today, max_age, force):
+    """Confere uma vaga e devolve a linha de relatório. Altera j no lugar."""
+    url = j.get("url", "")
+    label = f"{j.get('company','')} | {j.get('title','')}"
+    if not force and j.get("checked_at") == today.isoformat() and j.get("status_active") in ("ativa", "encerrada"):
+        return "pulado", label + " (já conferida hoje)"
+    extra = {}
+    if re.search(r"\.gupy\.io/job/", url):
+        st, why, extra = check_gupy(url)
+    else:
+        st, why = check(url)
+    prev_ok = j.get("status_active") in ("ativa", "encerrada") and j.get("checked_at") == today.isoformat()
+    if st == "nao_verificada" and prev_ok and not why.startswith("publicada"):
+        return "mantido", f"{label} (leitura manual de hoje; checagem automática inconclusiva: {why})"
+    for k, v in extra.items():
+        if v:
+            j[k] = v
+    m = re.match(r"(\d{4})-(\d{2})-(\d{2})", j.get("posted", "") or "")
+    if st == "ativa" and m and not extra.get("deadline"):
+        age = (today - dt.date(*map(int, m.groups()))).days
+        if age > max_age:
+            st, why = "nao_verificada", f"publicada há {age} dias, confirme"
+    j["status_active"], j["active_note"], j["checked_at"] = st, why, today.isoformat()
+    return st, f"{label} ({why})"
+
+
+def run(jobs, max_age=45, force=False, workers=4):
+    """Confere todas as vagas em paralelo (poucas por vez, para não sobrecarregar os sites)."""
+    today = dt.date.today()
+    with ThreadPoolExecutor(max_workers=max(1, workers)) as ex:
+        res = list(ex.map(lambda j: one(j, today, max_age, force), jobs))
+    return res
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--jobs", required=True)
     ap.add_argument("--max-age", type=int, default=45)
+    ap.add_argument("--force", action="store_true", help="reconfere também as vagas já conferidas hoje")
+    ap.add_argument("--workers", type=int, default=4, help="conferências simultâneas (padrão 4)")
     a = ap.parse_args()
     path = Path(a.jobs)
     jobs = json.loads(path.read_text(encoding="utf-8"))
-    today = dt.date.today()
-    for j in jobs:
-        url = j.get("url", "")
-        extra = {}
-        if re.search(r"\.gupy\.io/job/", url):
-            st, why, extra = check_gupy(url)
-        else:
-            st, why = check(url)
-        prev_ok = j.get("status_active") in ("ativa", "encerrada") and j.get("checked_at") == today.isoformat()
-        if st == "nao_verificada" and prev_ok and not why.startswith("publicada"):
-            print(f"{'mantido':15} {j.get('company','')} | {j.get('title','')} (leitura manual de hoje; checagem automática inconclusiva: {why})")
-            continue
-        for k, v in extra.items():
-            if v:
-                j[k] = v
-        m = re.match(r"(\d{4})-(\d{2})-(\d{2})", j.get("posted", "") or "")
-        if st == "ativa" and m and not extra.get("deadline"):
-            age = (today - dt.date(*map(int, m.groups()))).days
-            if age > a.max_age:
-                st, why = "nao_verificada", f"publicada há {age} dias, confirme"
-        j["status_active"], j["active_note"], j["checked_at"] = st, why, today.isoformat()
-        print(f"{st:15} {j.get('company','')} | {j.get('title','')} ({why})")
+    for st, line in run(jobs, a.max_age, a.force, a.workers):
+        print(f"{st:15} {line}")
     path.write_text(json.dumps(jobs, ensure_ascii=False, indent=1), encoding="utf-8")
 
 
