@@ -110,6 +110,19 @@ def score(job, p):
     return total, matched, missing
 
 
+SCAM = [
+    (r"taxa (de )?(inscri|adesao|cadastro)|pague|pagamento antecipado|deposito (previo|antecipado)|pix para|investimento inicial|compra de (kit|uniforme|material)|curso obrigatorio pago|custo do (kit|treinamento)", "pede dinheiro antes de contratar"),
+    (r"ganhos? (ilimitados?|garantidos?)|renda extra (garantida|facil)|ganhe (muito|r ?\d+) (por dia|sem sair)|sem experiencia.{0,25}ganhe", "promete ganho fácil"),
+    (r"(somente|apenas|exclusivamente) (por )?(whatsapp|telegram)|chame no (whatsapp|telegram)", "contato só por mensageiro"),
+    (r"envie (seu )?(cpf|rg|senha|dados bancarios|numero do cartao|foto do documento)", "pede documento ou senha antes da entrevista"),
+]
+
+
+def scam_flags(job):
+    t = norm(" ".join(str(job.get(k, "")) for k in ("title", "description", "note", "company")))
+    return [msg for rx, msg in SCAM if re.search(rx, t)]
+
+
 def age_days(job):
     m = re.match(r"(\d{4})-(\d{2})-(\d{2})", job.get("posted", "") or "")
     if not m:
@@ -349,6 +362,8 @@ def main():
             "ready": bool(t.get("summary") and t.get("cover_letter")),
             "keywords": j.get("keywords") or m + miss, "kw_source": j.get("keywords_source", ""),
             "note": j.get("note", ""), "ats_name": j.get("ats", ""), "category": j.get("category", ""),
+            "risk": scam_flags(j), "app_status": j.get("app_status", ""), "app_status_at": j.get("app_status_at", ""),
+            "app_notes": j.get("app_notes", ""),
             "deadline": j.get("deadline", ""), "first_seen": j.get("first_seen", ""),
             "salary_num": salary_num(j.get("salary", "")) or salary_num(j.get("salary_ref_short", "")),
             "salary_real": bool(salary_num(j.get("salary", ""))),

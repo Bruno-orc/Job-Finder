@@ -13,10 +13,47 @@ import subprocess
 import sys
 from pathlib import Path
 
+import build_panel
 import check_active
+import gupy_search
 import jobs_lib
 
 HERE = Path(__file__).resolve().parent
+
+
+def find_backup(ws, given):
+    """Backup salvo pelo painel (status, datas e anotações). Procura na pasta vagas e em Downloads."""
+    if given:
+        return Path(given)
+    cands = list(ws.glob("backup-painel-vagas*.json")) + list((Path.home() / "Downloads").glob("backup-painel-vagas*.json"))
+    return max(cands, key=lambda f: f.stat().st_mtime) if cands else None
+
+
+def merge_backup(jobs, bk):
+    """Copia status, data e anotações do backup do painel para o jobs.json (assim o resumo enxerga as candidaturas)."""
+    try:
+        o = json.loads(bk.read_text(encoding="utf-8"))
+    except Exception:
+        print("AVISO: backup ilegível:", bk)
+        return 0
+    n = 0
+    for j in jobs:
+        jid = j.get("id") or build_panel.norm(j.get("title", "") + j.get("company", "")).replace(" ", "-")
+        st = (o.get("status") or {}).get(jid)
+        if st:
+            j["app_status"], j["app_status_at"] = st, (o.get("statusAt") or {}).get(jid, "")
+            n += 1
+        if (o.get("notes") or {}).get(jid):
+            j["app_notes"] = o["notes"][jid]
+    return n
+
+
+def profile_gaps(p):
+    c, a = p.get("contacts", {}), p.get("form_answers", {})
+    chk = [("número do registro profissional", p.get("registry_label") and not (p.get("resume") or {}).get("contact", {}).get("registry")),
+           ("link do LinkedIn", not c.get("linkedin")), ("nível de idiomas", not p.get("languages") and not (p.get("resume") or {}).get("languages")),
+           ("pretensão salarial", not a.get("salary_expectation")), ("disponibilidade para começar", not a.get("availability"))]
+    return [n for n, miss in chk if miss]
 
 
 def main():
@@ -25,12 +62,17 @@ def main():
     ap.add_argument("--force", action="store_true")
     ap.add_argument("--workers", type=int, default=4)
     ap.add_argument("--max-age", type=int, default=45)
+    ap.add_argument("--discover", action="store_true", help="antes, busca vagas novas abertas na Gupy")
+    ap.add_argument("--backup", help="arquivo de backup do painel (padrão: o mais novo em vagas/ ou Downloads)")
     a = ap.parse_args()
     ws = Path(a.workspace)
     jp, pp = ws / "jobs.json", ws / "profile.json"
     if not jp.exists() or not pp.exists():
         sys.exit(f"Não achei {jp} ou {pp}. Rode init_workspace.py primeiro.")
     today = dt.date.today().isoformat()
+    if a.discover:
+        sys.argv = ["gupy_search.py", "--workspace", str(ws)]
+        gupy_search.main()
     jobs = json.loads(jp.read_text(encoding="utf-8"))
     shutil.copy(jp, ws / "jobs.backup.json")
 
@@ -40,6 +82,9 @@ def main():
     baseline = not any(j.get("first_seen") for j in jobs)  # 1ª vez: não chamar tudo de "novo"
     for j in jobs:
         j.setdefault("first_seen", (j.get("checked_at") or j.get("posted") or "2000-01-01") if baseline else today)
+    bk = find_backup(ws, a.backup)
+    if bk:
+        print(f"Backup do painel: {bk.name} ({merge_backup(jobs, bk)} candidaturas lidas)")
     before = {j["url"] or jobs_lib.job_key(j): j.get("status_active") for j in jobs}
 
     results = check_active.run(jobs, a.max_age, a.force, a.workers)

@@ -160,6 +160,7 @@ let sb=store.get('vagas-resume-base',null);
 let baseResume=(sb&&(sb.edited||sb.src===srcHash))?sb.data:fromProfile(D.resume);
 let baseEdited=!!(sb&&sb.edited&&sb.src===srcHash)||!!(sb&&sb.edited);
 let status=store.get('vagas-status',{}),edits=store.get('vagas-job-edits',{}),jobRes=store.get('vagas-resume-jobs',{}),covers=store.get('vagas-covers',{}),logs=store.get('vagas-adapt-log',{}),statusAt=store.get('vagas-status-at',{}),notes=store.get('vagas-notes',{});
+D.jobs.forEach(j=>{if(j.app_status&&!status[j.id]){status[j.id]=j.app_status;statusAt[j.id]=j.app_status_at||''}if(j.app_notes&&!notes[j.id])notes[j.id]=j.app_notes});
 let cur=null,tab='vaga',hlOn=true;
 const saveBase=()=>{baseEdited=true;store.set('vagas-resume-base',{src:srcHash,edited:true,data:baseResume})};
 const saveAll=()=>{store.set('vagas-status',status);store.set('vagas-job-edits',edits);store.set('vagas-resume-jobs',jobRes);store.set('vagas-covers',covers);store.set('vagas-adapt-log',logs);store.set('vagas-status-at',statusAt);store.set('vagas-notes',notes)};
@@ -238,6 +239,7 @@ function adapt(j){
  jobRes[j.id]=r;logs[j.id]=log;saveAll();return log}
 /* ---------- extração de palavras-chave de uma descrição colada ---------- */
 const STOP=new Set('para com que uma dos das nos nas por mais como seu sua sera ser ter tem sao este esta isso nosso nossa vaga empresa candidato experiencia conhecimento desejavel necessario atividades responsabilidades requisitos beneficios salario area atuar atuacao ensino superior completo ainda sobre entre quando onde cada todos todas sempre trabalho equipe'.split(' '));
+function splitNice(text){const m=text.match(/(desej[aá]vel|diferencial|ser[aá] um diferencial|nice to have|desej[aá]veis)/i);if(!m)return[text,''];return[text.slice(0,m.index),text.slice(m.index)]}
 function extractKw(text){const T=norm(text),out=[];const add=k=>{if(k&&!out.some(o=>norm(o)===norm(k)))out.push(k)};
  [...D.lexicon,...D.skills,...baseResume.skills].forEach(k=>{if(has(T,k))add(k)});
  (text.match(/\b[A-Z]{2,6}\b/g)||[]).forEach(a=>{if(!['E','DE','DA','DO','EM','OU','NA','NO','AS','OS'].includes(a))add(a)});
@@ -325,7 +327,7 @@ function renderList(){kpis();
  rows2.forEach(({j,c,h})=>h?L.append(el('h3',{style:'margin:14px 0 4px;font-size:14px;color:var(--acc)'},h)):L.append(el('button',{class:'card'+(j.active==='encerrada'?' off':''),'aria-current':String(cur===j.id),onclick:()=>{cur=j.id;tab='vaga';document.body.classList.add('sel');scrollTo(0,0);renderList();renderDetail()}},
   el('div',{style:'text-align:center'},ring(c.chance,58,'',col(c.chance)),el('div',{class:'m',style:'font-size:10px;margin-top:2px'},'chance')),
   el('div',{},el('div',{class:'t'},j.title),el('div',{class:'m'},j.company+' · '+j.location),
-   el('div',{class:'chips'},isNew(j)?el('span',{class:'chip',style:'background:var(--acc);color:#fff;font-weight:700'},'NOVA'):null,needFollow(j)?el('span',{class:'chip warn',title:'Candidatou há 7 dias ou mais sem mudar o status'},'⏰ cobrar retorno'):null,actChip(j),dlChip(j),wmChip(j),el('span',{class:'chip',title:j.salary_ref||''},j.salary?'💰 '+j.salary:(j.salary_ref_short?'💰 ref. '+j.salary_ref_short:'💰 não informado')),el('span',{class:'chip'},'Currículo '+c.a.total),el('span',{class:'chip'},ageTxt(j)),jobRes[j.id]?el('span',{class:'chip ok'},'adaptado'):null,status[j.id]?el('span',{class:'chip',style:`color:${STC[status[j.id]]}`},status[j.id]):null)))))}
+   el('div',{class:'chips'},(j.risk||[]).length?el('span',{class:'chip bad',title:j.risk.join('; ')},'⚠ possível golpe'):null,isNew(j)?el('span',{class:'chip',style:'background:var(--acc);color:#fff;font-weight:700'},'NOVA'):null,needFollow(j)?el('span',{class:'chip warn',title:'Candidatou há 7 dias ou mais sem mudar o status'},'⏰ cobrar retorno'):null,actChip(j),dlChip(j),wmChip(j),el('span',{class:'chip',title:j.salary_ref||''},j.salary?'💰 '+j.salary:(j.salary_ref_short?'💰 ref. '+j.salary_ref_short:'💰 não informado')),el('span',{class:'chip'},'Currículo '+c.a.total),el('span',{class:'chip'},ageTxt(j)),jobRes[j.id]?el('span',{class:'chip ok'},'adaptado'):null,status[j.id]?el('span',{class:'chip',style:`color:${STC[status[j.id]]}`},status[j.id]):null)))))}
 /* ---------- detalhe ---------- */
 let heroBox=null,scoreBox=null,paperBox=null;
 function heroEl(j){const c=calc(j),r=rsFor(j);
@@ -355,6 +357,7 @@ function tabVaga(j,B){
  const _ap=B.append.bind(B);B.append=(...a)=>_ap(...a.filter(x=>x!=null&&x!==false));
  const c=calc(j);
  if(j.active!=='ativa')B.append(el('div',{class:'note'},j.active==='encerrada'?'Vaga encerrada. Não perca tempo candidatando.':'Não deu para confirmar se a vaga está aberta ('+(j.active_note||'sem checagem')+'). Abra o link e confira antes de candidatar.'));
+ if((j.risk||[]).length)B.append(el('div',{class:'note',style:'border:1px solid var(--bad)'},el('b',{},'⚠ Sinais de golpe neste anúncio: '),j.risk.join('; ')+'. Vaga séria não cobra nada antes de contratar. Confirme a empresa pelo CNPJ e pelo site oficial antes de enviar documentos.'));
  if(j.note)B.append(el('div',{class:'note'},j.note));
  const kbox=el('div',{class:'chips'});
  const drawK=()=>{kbox.replaceChildren();const k=kwsOf(j),a=ats(j,rsFor(j));k.forEach(w=>{const ok=a.matched.includes(w);kbox.append(el('span',{class:'chip '+(ok?'ok':'bad')},(ok?'✓ ':'✗ ')+w,el('button',{title:'Remover palavra',onclick:()=>{edits[j.id]={...(edits[j.id]||{}),keywords:kwsOf(j).filter(x=>x!==w)};saveAll();drawK();refreshHero(j)}},'×')))});
@@ -362,9 +365,10 @@ function tabVaga(j,B){
  drawK();
  const ta=el('textarea',{rows:6,placeholder:'Cole aqui o texto completo do anúncio (abra o link da vaga e copie).'});ta.value=descOf(j)||'';
  B.append(el('div',{class:'sec'},el('h3',{},'Palavras-chave que a vaga pede'),
+   (edits[j.id]&&edits[j.id].nice&&edits[j.id].nice.length)?el('p',{class:'m'},el('b',{},'Desejável (diferencial, não conta como exigência): '),edits[j.id].nice.join(', ')):null,
    j.kw_source==='tipico'?el('p',{class:'m'},'Estas são palavras típicas desse tipo de vaga. Para ficar exato, cole o texto real do anúncio abaixo.'):null,kbox),
   el('div',{class:'sec'},el('h3',{},'Texto do anúncio'),ta,
-   el('div',{class:'bar',style:'margin-top:8px'},el('button',{class:'pri',onclick:()=>{const t=ta.value;edits[j.id]={...(edits[j.id]||{}),description:t,keywords:t.trim()?extractKw(t):kwsOf(j)};saveAll();renderDetail();renderListKeep()}},'Ler anúncio e atualizar palavras-chave'),el('span',{class:'m'},'Depois, vá em "Currículo desta vaga" e clique em Adaptar.'))),
+   el('div',{class:'bar',style:'margin-top:8px'},el('button',{class:'pri',onclick:()=>{const t=ta.value;const sp=splitNice(t),req=t.trim()?extractKw(sp[0]):kwsOf(j),nice=sp[1]?extractKw(sp[1]).filter(k=>!req.some(r=>norm(r)===norm(k))):[];edits[j.id]={...(edits[j.id]||{}),description:t,keywords:req,nice};saveAll();renderDetail();renderListKeep()}},'Ler anúncio e atualizar palavras-chave'),el('span',{class:'m'},'Depois, vá em "Currículo desta vaga" e clique em Adaptar.'))),
   (()=>{const k=knockouts(j,rsFor(j));if(!k.length)return null;return el('div',{class:'sec'},el('h3',{},'Filtros eliminatórios (o robô confere antes da nota)'),el('div',{class:'ko',style:'display:grid;gap:4px;font-size:13px;margin-top:8px'},k.map(x=>el('div',{style:'display:flex;gap:8px;align-items:baseline'},el('b',{style:'color:'+(x.st==='ok'?'var(--ok)':x.st==='no'?'var(--bad)':'var(--warn)')},x.st==='ok'?'✓':x.st==='no'?'✗':'?'),el('span',{},el('b',{},x.l+': '),x.n)))),el('p',{class:'m'},'Muitos sistemas descartam o currículo nesses pontos sem nem olhar o resto. Ajuste só com informação verdadeira.'))})(),
   c.a.missing.length?el('div',{class:'sec'},el('h3',{},'O que falta no seu currículo para esta vaga'),el('ul',{},c.a.missing.map(m=>el('li',{},m))),el('p',{class:'m'},'Só inclua se você realmente tem essa experiência ou competência.')):null,
   (j.tailored&&j.tailored.gaps&&j.tailored.gaps.length)?el('div',{class:'sec'},el('h3',{},'Lacunas e como cobrir'),el('ul',{},j.tailored.gaps.map(g=>el('li',{},g)))):null);
@@ -433,6 +437,12 @@ function tabCand(j,B){
    el('ol',{},j.auto.steps.map(s=>el('li',{},s))),
    el('p',{class:'m'},'Peça no chat: "preenche a vaga '+j.company+'". O robô preenche no seu navegador e para antes de enviar. Você clica em enviar.')),
   el('div',{class:'sec'},el('h3',{},'Carta ou mensagem (editável)'),cl,el('div',{class:'bar',style:'margin-top:8px'},el('button',{onclick:function(){copy(cl.value,this)}},'Copiar carta'),el('button',{onclick:()=>printResume(j)},'Baixar PDF do currículo'),el('span',{class:'m'},'Para soar natural, peça no chat: "humaniza minha carta".'))),
+  el('details',{class:'box'},el('summary',{},'Preparar a entrevista desta vaga'),el('ul',{},
+    ...(kwsOf(j).slice(0,6).map(k=>el('li',{},'Tenha um exemplo real (situação, o que você fez, resultado) sobre: '+k+'.'))),
+    el('li',{},'Pesquise a empresa: site, notícias recentes, avaliações (Glassdoor) e quem vai entrevistar (LinkedIn).'),
+    el('li',{},'Prepare: "fale sobre você" em 1 minuto, por que esta vaga, por que sair do emprego atual e sua pretensão salarial.'),
+    el('li',{},'Leve 2 perguntas para fazer: rotina da função e como o sucesso é medido nos primeiros 90 dias.'),
+    el('li',{},'Depois da entrevista, agradeça por escrito em até 24 horas.'))),
   el('div',{class:'sec'},el('h3',{},'Minhas anotações desta vaga'),(()=>{const t=el('textarea',{rows:3,placeholder:'Nome do recrutador, data da entrevista, o que foi combinado...'});t.value=notes[j.id]||'';t.addEventListener('input',()=>{notes[j.id]=t.value;saveAll()});return t})(),
    status[j.id]==='Candidatado'?el('div',{class:'tip'},(needFollow(j)?'⏰ Já faz '+daysSince(statusAt[j.id])+' dias. ':'Candidatura registrada em '+fmtD(statusAt[j.id]||todayS())+'. ')+'Com 1 a 2 semanas sem resposta, vale uma mensagem curta ao recrutador (no máximo 2 follow-ups).'):null,
    status[j.id]==='Candidatado'?(()=>{const tx='Olá'+(comp?', equipe '+comp:'')+'. Me candidatei à vaga de '+cargo+' em '+fmtD(statusAt[j.id]||todayS())+' e continuo muito interessado(a). Gostaria de saber se há novidades sobre o processo. Obrigado(a) pela atenção.\n'+(R.name||'');const b=el('button',{class:'sm'},'Copiar mensagem de follow-up');b.onclick=()=>copy(tx,b);return b})():null),

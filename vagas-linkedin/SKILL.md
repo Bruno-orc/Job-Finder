@@ -25,6 +25,7 @@ Transforma busca de emprego em um funil: **vagas → pontuação → currículo 
 | Humanizar texto em português | `humanizer-ptbr` (inglês: `humanizer`) |
 | Preencher formulário no navegador | `agent-browser` |
 | Painel | `scripts/build_panel.py` desta skill |
+| Vagas novas da Gupy | `scripts/gupy_search.py --workspace vagas` (lista pública de vagas abertas, com prazo e modalidade) |
 | Atualização completa | `scripts/refresh.py --workspace vagas` (limpa repetidas, confere em paralelo, refaz o painel e mostra o que mudou) |
 
 Se alguma não estiver instalada: `npx skills add <dono/repo@skill> -g -y` (descobertas com `find-skills`).
@@ -156,3 +157,10 @@ O painel já faz estas conferências; use-as ao adaptar o currículo e explique 
 
 ## Mais buscas (LinkedIn e outros)
 `search_plan.py` e o painel (aba "Onde procurar mais") agora geram: LinkedIn últimas 24 h, candidatura simplificada, home office, híbrido e "todos os cargos de uma vez"; posts públicos de recrutadores (via Google); busca nos sistemas das empresas (Gupy, Solides, Pandapé, InHire, Kenoby, Recrutei, Abler, Greenhouse, Lever, Workable); e links para criar alertas por e-mail. Leia as buscas de 24 h primeiro, 1 página por busca, no ritmo de uma pessoa.
+
+## Automação diária e memória das candidaturas
+- `refresh.py --discover` busca vagas novas abertas na Gupy (`gupy_search.py`), confere tudo, refaz o painel e grava `vagas/resumo.md`. Pode rodar todo dia por tarefa agendada: avise o usuário só do que mudou.
+- **Backup do painel -> jobs.json:** o usuário clica "Salvar backup" no painel; o `refresh.py` acha o arquivo `backup-painel-vagas*.json` (pasta `vagas/` ou Downloads) e copia status, datas e anotações para `jobs.json` (`app_status`, `app_status_at`, `app_notes`). Assim o resumo mostra "cobrar retorno" e o painel reabre com tudo preenchido.
+- `refresh.py` lista o que falta no perfil (registro, LinkedIn, idiomas, pretensão salarial, disponibilidade). Pergunte ao usuário; nunca invente.
+- **LinkedIn:** o servidor responde HTTP 429 a leitura por script. Não insista nem contorne. Confirme as vagas do LinkedIn lendo a página pública no navegador, uma por vez, no ritmo de uma pessoa, e pare ao primeiro 429 ou pedido de login.
+- Painel: sinais de golpe nos anúncios (taxa antecipada, ganho fácil, contato só por mensageiro, pedido de documento), palavras **desejáveis** separadas das **exigidas**, e roteiro de preparação de entrevista por vaga.
