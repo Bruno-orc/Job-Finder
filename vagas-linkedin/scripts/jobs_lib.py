@@ -1,4 +1,5 @@
 """Funções compartilhadas: limpar link, achar vagas repetidas, validar e ler salário."""
+import html as _html
 import re
 import unicodedata
 from urllib.parse import urlsplit, urlunsplit, parse_qsl, urlencode

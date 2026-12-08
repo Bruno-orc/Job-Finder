@@ -164,3 +164,6 @@ O painel já faz estas conferências; use-as ao adaptar o currículo e explique 
 - `refresh.py` lista o que falta no perfil (registro, LinkedIn, idiomas, pretensão salarial, disponibilidade). Pergunte ao usuário; nunca invente.
 - **LinkedIn:** o servidor responde HTTP 429 a leitura por script. Não insista nem contorne. Confirme as vagas do LinkedIn lendo a página pública no navegador, uma por vez, no ritmo de uma pessoa, e pare ao primeiro 429 ou pedido de login.
 - Painel: sinais de golpe nos anúncios (taxa antecipada, ganho fácil, contato só por mensageiro, pedido de documento), palavras **desejáveis** separadas das **exigidas**, e roteiro de preparação de entrevista por vaga.
+
+## Leitura automática do texto oficial (Gupy)
+Ao conferir uma vaga da Gupy, `check_active.py` guarda o texto completo (sobre a vaga, responsabilidades, requisitos, benefícios) e as **etapas do processo** (`steps`). Em seguida o `refresh.py` extrai as `keywords` (exigidas) e `nice` (desejáveis) e grava `keywords_source: "auto"`. Salário citado no texto vira `salary`. Palavras que você editou à mão (`keywords_source` diferente de `auto`/`tipico`) nunca são sobrescritas. O painel mostra as etapas, o que é desejável e um botão **Calendário (.ics)** com prazos e datas de follow-up. Dá para agrupar a lista por empresa.

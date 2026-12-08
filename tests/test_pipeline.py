@@ -88,3 +88,21 @@ class Panel(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class Text(unittest.TestCase):
+    def test_keywords_exclude_company_and_split(self):
+        import jobs_text as T
+        k = T.extract_keywords("CLAMED em CAXIAS. Exige CRF e SNGPC. Excel. Realiza controle de validade e validade.", ["Excel"], exclude="CLAMED Caxias do Sul")
+        self.assertIn("CRF", k)
+        self.assertIn("Excel", k)
+        self.assertNotIn("CLAMED", k)
+        req, nice = T.split_nice("Exigido: CRF. Desejável: inglês.")
+        self.assertIn("CRF", req)
+        self.assertIn("inglês", nice)
+
+    def test_html_and_salary(self):
+        import jobs_text as T
+        self.assertIn("- item", T.html_text("<ul><li>item</li></ul>"))
+        self.assertEqual(T.find_salary("Salário: R$ 5.003,00 mensal"), "R$ 5.003,00")
+        self.assertEqual(T.find_salary("Vale R$ 30 por dia"), "")

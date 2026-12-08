@@ -362,7 +362,7 @@ def main():
             "ready": bool(t.get("summary") and t.get("cover_letter")),
             "keywords": j.get("keywords") or m + miss, "kw_source": j.get("keywords_source", ""),
             "note": j.get("note", ""), "ats_name": j.get("ats", ""), "category": j.get("category", ""),
-            "risk": scam_flags(j), "app_status": j.get("app_status", ""), "app_status_at": j.get("app_status_at", ""),
+            "risk": scam_flags(j), "steps": j.get("steps") or [], "nice": j.get("nice") or [], "app_status": j.get("app_status", ""), "app_status_at": j.get("app_status_at", ""),
             "app_notes": j.get("app_notes", ""),
             "deadline": j.get("deadline", ""), "first_seen": j.get("first_seen", ""),
             "salary_num": salary_num(j.get("salary", "")) or salary_num(j.get("salary_ref_short", "")),

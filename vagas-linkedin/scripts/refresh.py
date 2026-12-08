@@ -17,6 +17,7 @@ import build_panel
 import check_active
 import gupy_search
 import jobs_lib
+import jobs_text
 
 HERE = Path(__file__).resolve().parent
 
@@ -45,6 +46,28 @@ def merge_backup(jobs, bk):
             n += 1
         if (o.get("notes") or {}).get(jid):
             j["app_notes"] = o["notes"][jid]
+    return n
+
+
+def enrich(jobs, p):
+    """Preenche palavras-chave (exigidas x desejáveis) e salário a partir do texto oficial da vaga."""
+    vocab = list(p.get("lexicon", [])) + list(p.get("skills", []))
+    n = 0
+    for j in jobs:
+        txt = j.get("description", "")
+        if len(txt) < 300 or j.get("keywords_source") not in (None, "", "auto", "tipico") or (j.get("keywords") and j.get("keywords_source") != "auto" and j.get("keywords_source") != "tipico"):
+            continue
+        req, nice = jobs_text.split_nice(txt)
+        exc = " ".join(str(j.get(k, "")) for k in ("company", "title", "location"))
+        kws = jobs_text.extract_keywords(req, vocab, exclude=exc)
+        if len(kws) >= 3:
+            j["keywords"], j["keywords_source"] = kws, "auto"
+            j["nice"] = [k for k in jobs_text.extract_keywords(nice, vocab, exclude=exc) if k not in kws] if nice else []
+            n += 1
+        if not j.get("salary"):
+            sal = jobs_text.find_salary(txt)
+            if sal:
+                j["salary"] = sal
     return n
 
 
@@ -88,6 +111,9 @@ def main():
     before = {j["url"] or jobs_lib.job_key(j): j.get("status_active") for j in jobs}
 
     results = check_active.run(jobs, a.max_age, a.force, a.workers)
+    en = enrich(jobs, json.loads(pp.read_text(encoding="utf-8")))
+    if en:
+        print(f"Palavras-chave lidas do texto oficial: {en} vaga(s)")
     jp.write_text(json.dumps(jobs, ensure_ascii=False, indent=1), encoding="utf-8")
     subprocess.run([sys.executable, str(HERE / "build_panel.py"), "--profile", str(pp), "--jobs", str(jp),
                     "--out", str(ws / "painel.html")], check=True)

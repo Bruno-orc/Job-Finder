@@ -109,7 +109,7 @@ ol,ul{margin:6px 0 0 18px;padding:0}li{margin:3px 0}
 <div class="wrap" id="app">
 <header><h1 id="ttl"></h1>
 <div class="bar"><button id="theme" class="theme" aria-label="Alternar modo dia e noite"></button>
-<button id="csv">Exportar planilha</button><button id="exp">Salvar backup</button><button id="imp">Abrir backup</button><input id="impf" type="file" accept=".json" hidden></div></header>
+<button id="ics">Calendário (.ics)</button><button id="csv">Exportar planilha</button><button id="exp">Salvar backup</button><button id="imp">Abrir backup</button><input id="impf" type="file" accept=".json" hidden></div></header>
 <div id="ban"></div>
 <nav class="nav" id="nav"><button data-pg="vagas" aria-selected="true">Vagas</button><button data-pg="ind" aria-selected="false">Indústria e empresas</button><button data-pg="src" aria-selected="false">Onde procurar mais</button></nav>
 <section class="page" id="pg-vagas">
@@ -120,7 +120,7 @@ ol,ul{margin:6px 0 0 18px;padding:0}li{margin:3px 0}
 <div class="tools">
 <label>Buscar <input id="q" type="search" placeholder="cidade, empresa ou cargo" style="width:170px"></label>
 <label>Tipo <select id="cat"><option value="">Todas</option></select></label>
-<label>Agrupar por <select id="grp"><option value="">Sem grupo</option><option value="cat">Tipo de vaga</option><option value="wm">Modalidade</option><option value="city">Cidade</option></select></label>
+<label>Agrupar por <select id="grp"><option value="">Sem grupo</option><option value="cat">Tipo de vaga</option><option value="wm">Modalidade</option><option value="city">Cidade</option><option value="co">Empresa</option></select></label>
 <label>Modalidade <select id="wm"><option value="">Todas</option><option value="remoto">Home office</option><option value="hibrido">Híbrido</option><option value="presencial">Presencial</option><option value="nd">A confirmar</option></select></label>
 <label>Ordenar <select id="srt"><option value="chance">Chance de ser chamado</option><option value="potential">Potencial da vaga</option><option value="ats">Score do currículo</option><option value="age">Mais recentes</option><option value="sal">Maior salário</option><option value="dl">Prazo mais próximo</option></select></label>
 <label>Status <select id="flt"></select></label>
@@ -191,6 +191,8 @@ function ats(j,r){
  if(missing.length)tips.push('A vaga pede e seu currículo não mostra: '+missing.join(', ')+'. Só adicione o que for verdade.');
  if(matched.length&&ctx<.5)tips.push('Mostre as palavras da vaga dentro de uma experiência real, não só na lista de competências. Robôs e recrutadores valorizam o contexto.');
  if(stuffed.length)tips.push('Repetição demais de: '+stuffed.join(', ')+'. Isso é lido como enchimento de palavras e derruba a candidatura.');
+ const bl=r.experiences.flatMap(e=>e.bullets);const vb=bl.filter(b=>/^[a-zçãé]+(ei|ou|iu|ui)$/.test(norm(b).split(' ')[0]||'')||/^[a-z]+(i)$/.test(norm(b).split(' ')[0]||'')).length;
+ if(bl.length>=3&&vb<bl.length*.5)tips.push('Comece cada destaque com um verbo de ação no passado (Atendi, Reduzi, Implantei, Coordenei). Fica claro o que VOCÊ fez e os robôs reconhecem melhor.');
  if(!nums)tips.push('Coloque números reais nos resultados (atendimentos por dia, prazo, % de redução de perdas, tamanho da equipe).');
  if(words<250)tips.push('Currículo curto ('+words+' palavras). O ideal é 250 a 800.');
  if(words>800)tips.push('Currículo longo ('+words+' palavras). Corte para caber em 1 ou 2 páginas.');
@@ -322,7 +324,7 @@ function renderList(){kpis();
   .sort((x,y)=>so==='age'?(x.j.age??999)-(y.j.age??999):so==='sal'?(y.j.salary_num||0)-(x.j.salary_num||0):so==='dl'?(x.j.deadline||'9999')<(y.j.deadline||'9999')?-1:1:so==='ats'?y.c.a.total-x.c.a.total:so==='potential'?y.c.p.total-x.c.p.total:y.c.chance-x.c.chance);
  if(!rows.length)L.append(el('div',{class:'empty'},'Nenhuma vaga com esses filtros.'));
  const CATL=Object.fromEntries((D.categories||[]).map(c=>[c.key,c.label]));
- const gv=$('grp').value,gk=j=>gv==='cat'?(CATL[j.category||DEFCAT]||'Outras'):gv==='wm'?WML[wmode(j)]:gv==='city'?((j.location||'').split(/[,(·/-]/)[0].trim()||'Sem cidade'):'';
+ const gv=$('grp').value,gk=j=>gv==='cat'?(CATL[j.category||DEFCAT]||'Outras'):gv==='wm'?WML[wmode(j)]:gv==='city'?((j.location||'').split(/[,(·/-]/)[0].trim()||'Sem cidade'):gv==='co'?(j.company||'Sem empresa'):'';
  let rows2=rows;if(gv){const ord=[];rows.forEach(r=>{const k=gk(r.j);if(!ord.includes(k))ord.push(k)});rows2=[];ord.forEach(k=>{const m=rows.filter(r=>gk(r.j)===k);rows2.push({h:k+' ('+m.length+')'});rows2.push(...m)})}
  rows2.forEach(({j,c,h})=>h?L.append(el('h3',{style:'margin:14px 0 4px;font-size:14px;color:var(--acc)'},h)):L.append(el('button',{class:'card'+(j.active==='encerrada'?' off':''),'aria-current':String(cur===j.id),onclick:()=>{cur=j.id;tab='vaga';document.body.classList.add('sel');scrollTo(0,0);renderList();renderDetail()}},
   el('div',{style:'text-align:center'},ring(c.chance,58,'',col(c.chance)),el('div',{class:'m',style:'font-size:10px;margin-top:2px'},'chance')),
@@ -347,6 +349,7 @@ function renderDetail(){const d=$('det');d.replaceChildren();const j=D.jobs.find
   el('div',{class:'chips'},actChip(j),dlChip(j),el('span',{class:'chip'},'publicada '+ageTxt(j)),j.checked_at?el('span',{class:'chip'},'checada em '+j.checked_at):null,...j.signals.map(s=>el('span',{class:'chip ok'},'↑ '+s)),j.contact?el('span',{class:'chip ok'},'contato: '+j.contact):null),
   el('div',{class:'info'},...[['Salário',j.salary||('Não informado no anúncio'+(j.salary_ref_short?' (referência '+j.salary_ref_short+')':''))],['Modalidade',(j.work_mode&&j.work_mode.toLowerCase().startsWith(WML[wmode(j)].toLowerCase()))?j.work_mode:WML[wmode(j)]+(j.work_mode?' · '+j.work_mode:'')],['Local',j.location||'—'],['Fonte',j.source||'—'],['Candidatos',j.applicants==null?'não informado':String(j.applicants)]].map(([k,v])=>el('div',{},el('span',{},k),el('b',{},v)))),
   ...(j.salary_ref?[el('div',{class:'tip'},'💰 '+j.salary_ref)]:[]),
+  ...((j.steps||[]).length?[el('div',{class:'tip'},'🧭 Etapas do processo: '+j.steps.join(' → ')+'. Processos da Gupy costumam ter testes e vídeo: reserve tempo.')]:[]),
   el('div',{class:'bar',style:'margin-top:12px'},j.url?el('a',{href:j.url,target:'_blank',rel:'noopener noreferrer'},el('button',{class:'pri'},'Abrir vaga ↗')):null,sel),
   heroBox,
   el('div',{class:'tabs',role:'tablist'},...[['vaga','Vaga'],['curriculo','Currículo desta vaga'],['candidatura','Candidatura']].map(([k,t])=>el('button',{role:'tab','aria-selected':String(tab===k),onclick:()=>{tab=k;renderDetail()}},t))),
@@ -365,7 +368,8 @@ function tabVaga(j,B){
  drawK();
  const ta=el('textarea',{rows:6,placeholder:'Cole aqui o texto completo do anúncio (abra o link da vaga e copie).'});ta.value=descOf(j)||'';
  B.append(el('div',{class:'sec'},el('h3',{},'Palavras-chave que a vaga pede'),
-   (edits[j.id]&&edits[j.id].nice&&edits[j.id].nice.length)?el('p',{class:'m'},el('b',{},'Desejável (diferencial, não conta como exigência): '),edits[j.id].nice.join(', ')):null,
+   (((edits[j.id]&&edits[j.id].nice)||j.nice||[]).length)?el('p',{class:'m'},el('b',{},'Desejável (diferencial, não conta como exigência): '),((edits[j.id]&&edits[j.id].nice)||j.nice).join(', ')):null,
+   j.kw_source==='auto'?el('p',{class:'m'},'Palavras lidas automaticamente do texto oficial da vaga. Remova ou acrescente o que precisar.'):null,
    j.kw_source==='tipico'?el('p',{class:'m'},'Estas são palavras típicas desse tipo de vaga. Para ficar exato, cole o texto real do anúncio abaixo.'):null,kbox),
   el('div',{class:'sec'},el('h3',{},'Texto do anúncio'),ta,
    el('div',{class:'bar',style:'margin-top:8px'},el('button',{class:'pri',onclick:()=>{const t=ta.value;const sp=splitNice(t),req=t.trim()?extractKw(sp[0]):kwsOf(j),nice=sp[1]?extractKw(sp[1]).filter(k=>!req.some(r=>norm(r)===norm(k))):[];edits[j.id]={...(edits[j.id]||{}),description:t,keywords:req,nice};saveAll();renderDetail();renderListKeep()}},'Ler anúncio e atualizar palavras-chave'),el('span',{class:'m'},'Depois, vá em "Currículo desta vaga" e clique em Adaptar.'))),
@@ -451,6 +455,13 @@ function tabCand(j,B){
 function printResume(j){const R=rsFor(j),P=$('printArea');P.replaceChildren(sheet(R,[],false));const t=document.title;document.title=('Curriculo_'+(R.name||'')+'_'+cleanTitle(j.company)).replace(/\s+/g,'_');window.print();document.title=t}
 /* ---------- backup ---------- */
 $('exp').onclick=()=>{const all={status,statusAt,notes,edits,jobRes,covers,logs,baseResume,baseEdited};const b=new Blob([JSON.stringify(all,null,1)],{type:'application/json'});const a=el('a',{href:URL.createObjectURL(b),download:'backup-painel-vagas.json'});document.body.append(a);a.click();a.remove()};
+$('ics').onclick=()=>{const N=String.fromCharCode(13,10),ev=[],d8=d=>d.replace(/-/g,'').slice(0,8),nextDay=d=>{const x=new Date(d+'T12:00:00');x.setDate(x.getDate()+1);return x.toISOString().slice(0,10)};
+ const add=(id,day,title,desc)=>{if(!day)return;ev.push('BEGIN:VEVENT','UID:'+id+'@job-finder','DTSTAMP:'+new Date().toISOString().replace(/[-:]/g,'').slice(0,15)+'Z','DTSTART;VALUE=DATE:'+d8(day),'DTEND;VALUE=DATE:'+d8(nextDay(day.slice(0,10))),'SUMMARY:'+title.replace(/[,;]/g,' '),'DESCRIPTION:'+(desc||'').replace(/[,;]/g,' '),'END:VEVENT')};
+ D.jobs.filter(j=>j.active!=='encerrada').forEach(j=>{const st=status[j.id];
+  if(j.deadline&&(st==='Quero'||st==='Candidatado'||!st&&calc(j).chance>=60))add('dl-'+j.id,j.deadline,'Fecha inscrição: '+j.title+' ('+j.company+')',j.url);
+  if(st==='Candidatado'&&statusAt[j.id]){const x=new Date(statusAt[j.id]+'T12:00:00');x.setDate(x.getDate()+7);add('fu-'+j.id,x.toISOString().slice(0,10),'Cobrar retorno: '+j.title+' ('+j.company+')','Mensagem curta ao recrutador. Máximo 2 follow-ups.')}});
+ if(!ev.length){alert('Nada para o calendário ainda. Marque vagas como "Quero" ou "Candidatado" ou espere vagas com chance alta e prazo.');return}
+ const b=new Blob([['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//Job Finder//PT-BR',...ev,'END:VCALENDAR'].join(N)],{type:'text/calendar;charset=utf-8'});const a=el('a',{href:URL.createObjectURL(b),download:'prazos-e-retornos.ics'});document.body.append(a);a.click();a.remove()};
 $('csv').onclick=()=>{const q=v=>'"'+String(v??'').replace(/"/g,'""')+'"';const H=['Vaga','Empresa','Cidade','Modalidade','Salário','Status','Data do status','Chance','Prazo','Link','Anotações'];
  const rows=D.jobs.filter(j=>status[j.id]||j.active!=='encerrada').map(j=>[j.title,j.company,j.location,WML[wmode(j)],j.salary||j.salary_ref_short||'',status[j.id]||'',statusAt[j.id]||'',calc(j).chance,j.deadline||'',j.url,notes[j.id]||'']);
  const b=new Blob(['\ufeff'+[H,...rows].map(r=>r.map(q).join(';')).join('\r\n')],{type:'text/csv;charset=utf-8'});const a=el('a',{href:URL.createObjectURL(b),download:'minhas-candidaturas.csv'});document.body.append(a);a.click();a.remove()};

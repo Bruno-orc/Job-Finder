@@ -75,6 +75,15 @@ def check_gupy(url):
     end = job.get("registerEndDate") or job.get("expiresAt") or ""
     wp = {"on-site": "Presencial", "remote": "Home office", "hybrid": "Híbrido"}.get(job.get("workplaceType"), "")
     extra = {"deadline": end, "workplace": wp, "posted": (job.get("publishedAt") or "")[:10]}
+    try:
+        from jobs_text import html_text
+        parts = [("Sobre a vaga", job.get("description")), ("Responsabilidades", job.get("responsibilities")),
+                 ("Requisitos", job.get("prerequisites")), ("Benefícios e informações", job.get("relevantExperiences"))]
+        extra["full_text"] = "\n\n".join(f"{t}:\n{html_text(v)}" for t, v in parts if v)
+        extra["prereq_text"] = html_text(job.get("prerequisites") or "")
+        extra["steps"] = [x.get("name", "") for x in sorted(job.get("jobSteps") or [], key=lambda x: x.get("order", 0)) if x.get("name")]
+    except Exception:
+        pass
     if job.get("status") != "published":
         return "encerrada", f"Gupy: status {job.get('status')}", extra
     if end and end < dt.date.today().isoformat():
@@ -116,6 +125,11 @@ def one(j, today, max_age, force):
     prev_ok = j.get("status_active") in ("ativa", "encerrada") and j.get("checked_at") == today.isoformat()
     if st == "nao_verificada" and prev_ok and not why.startswith("publicada"):
         return "mantido", f"{label} (leitura manual de hoje; checagem automática inconclusiva: {why})"
+    full = extra.pop("full_text", "")
+    prereq = extra.pop("prereq_text", "")
+    if full and (len(j.get("description", "")) < len(full) or j.get("source") == "Gupy"):
+        j["description"] = full
+        j["prereq_text"] = prereq
     for k, v in extra.items():
         if v:
             j[k] = v
