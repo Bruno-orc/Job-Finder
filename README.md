@@ -1,4 +1,6 @@
-# Vagas LinkedIn: sua máquina de candidaturas
+# Linkedin Job Finder 💼
+
+### Sua máquina de candidaturas
 
 Uma *skill* para o **Claude Code** que procura vagas, **confirma se ainda estão abertas**, calcula a sua chance de ser chamado, **adapta o currículo para cada vaga** (sem inventar nada) e junta tudo em um **painel visual** que funciona offline.
 
@@ -20,7 +22,7 @@ Uma *skill* para o **Claude Code** que procura vagas, **confirma se ainda estão
 
 ## Instalação (5 minutos)
 1. Instale o [Claude Code](https://claude.com/claude-code), o [Node.js](https://nodejs.org) e o [Python 3](https://python.org).
-2. Copie a pasta **`vagas-linkedin/`** deste repositório para:
+2. Baixe este repositório (**Code → Download ZIP**) ou use `git clone https://github.com/Bruno-orc/Linkedin-Job-Finder.git`. Copie a pasta **`vagas-linkedin/`** (é o nome da skill, e o comando continua `/vagas-linkedin`) para:
    - `C:\Users\SEU_USUARIO\.claude\skills\` (vale para todos os projetos), ou
    - `.claude/skills/` dentro do seu projeto.
 3. Instale as skills de apoio, uma vez:

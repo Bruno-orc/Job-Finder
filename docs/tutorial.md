@@ -1,4 +1,4 @@
-# Tutorial: do zero ao painel de vagas
+# Linkedin Job Finder 💼: tutorial do zero ao painel de vagas
 
 Todas as telas usam dados fictícios ("Maria Exemplo"). O painel real tem o mesmo visual.
 
