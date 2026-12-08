@@ -1,4 +1,4 @@
-# Linkedin Job Finder 💼
+# Job Finder 💼
 
 ### Sua máquina de candidaturas
 
@@ -22,7 +22,7 @@ Uma *skill* para o **Claude Code** que procura vagas, **confirma se ainda estão
 
 ## Instalação (5 minutos)
 1. Instale o [Claude Code](https://claude.com/claude-code), o [Node.js](https://nodejs.org) e o [Python 3](https://python.org).
-2. Baixe este repositório (**Code → Download ZIP**) ou use `git clone https://github.com/Bruno-orc/Linkedin-Job-Finder.git`. Copie a pasta **`vagas-linkedin/`** (é o nome da skill, e o comando continua `/vagas-linkedin`) para:
+2. Baixe este repositório (**Code → Download ZIP**) ou use `git clone https://github.com/Bruno-orc/Job-Finder.git`. Copie a pasta **`vagas-linkedin/`** (é o nome da skill, e o comando continua `/vagas-linkedin`) para:
    - `C:\Users\SEU_USUARIO\.claude\skills\` (vale para todos os projetos), ou
    - `.claude/skills/` dentro do seu projeto.
 3. Instale as skills de apoio, uma vez:
