@@ -24,6 +24,8 @@ Depois reabra o Claude Code e digite `/vagas-linkedin`. (Requer Node.js. Se pref
 | 💰 **Salário** | Mostra o salário do anúncio ou, se faltar, uma **referência de mercado com a fonte** (sempre rotulada como referência). |
 | 🏠 **Modalidade** | Home office, híbrido ou presencial, com filtros e contadores. |
 | 🌗 **Visual** | Modo dia e noite, abas, agrupamento por tipo, modalidade ou cidade, e prazo de inscrição (vermelho quando falta pouco). |
+| 🤖 **Currículo para passar no robô (ATS)** | Mostra os **filtros eliminatórios** da vaga (formação, registro, idioma, CNH, experiência), confere o cargo e as palavras no contexto e exibe **como o robô lê** o seu currículo. Também baixa em texto simples. Sem truques: nada de texto escondido nem invenção. |
+| 🔎 **Buscas turbinadas** | LinkedIn nas últimas 24 h, candidatura simplificada, remoto e híbrido; posts de recrutadores; busca nos sistemas das empresas (Gupy, Solides, Pandapé, InHire…); alertas por e-mail. |
 | ⚡ **Atualização em 1 comando** | `refresh.py` remove repetidas, confere tudo em paralelo, refaz o painel e mostra: vagas novas, encerradas e prazos que vencem em 7 dias. |
 | ⏰ **Funil e follow-up** | Status por vaga com data, aviso "cobrar retorno" após 7 dias, mensagem pronta, anotações, **exportar planilha (CSV)** e atalhos de teclado. |
 | 🔒 **Privacidade** | Seus dados ficam numa pasta local (`vagas/`). Nada é enviado a lugar nenhum. |

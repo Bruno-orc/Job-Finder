@@ -209,6 +209,9 @@ def sources(p):
         return {"group": group, "name": name, "tier": tier[0], "tier_label": tier[1], "why": why,
                 "links": [{"label": l, "url": u} for l, u in links]}
 
+    def li(kw, loc, extra):
+        return "https://www.linkedin.com/jobs/search/?keywords=" + quote(kw) + "&location=" + quote(loc) + "&" + extra + "&sortBy=DD"
+
     G1, G2, G3, G4 = "Buscadores e agregadores", "Portais de emprego", "Oficial, conselho e concursos", "Direto na empresa"
     place0 = places[0] if places else ""
     items = [
@@ -218,6 +221,27 @@ def sources(p):
            + [("Home office", "https://www.google.com/search?q=" + quote("vagas " + t + " home office") + "&ibp=htl;jobs")]),
         it(G1, "LinkedIn Vagas (público)", B, "Maior volume e mostra nº de candidatos. Veja sem login; para candidatar, entre pelo seu navegador.",
            [("Buscar", "https://www.linkedin.com/jobs/search/?keywords=" + q + "&f_TPR=r604800&sortBy=DD")]),
+        it(G1, "LinkedIn: buscas mais certeiras (sem login)", A,
+           "Mesmas vagas do LinkedIn, mas já filtradas: últimas 24 horas (ser dos primeiros candidatos pesa muito), candidatura simplificada, home office e híbrido. Abra sem entrar na conta.",
+           [("Últimas 24 h · " + pl, li(t, pl + (", " + state if state else ""), "f_TPR=r86400")) for pl in places[:4]]
+           + [("Candidatura simplificada · " + pl, li(t, pl + (", " + state if state else ""), "f_TPR=r604800&f_AL=true")) for pl in places[:2]]
+           + [("Home office (Brasil)", li(t, "Brasil", "f_TPR=r604800&f_WT=2")), ("Híbrido · " + place0, li(t, place0 + (", " + state if state else ""), "f_TPR=r604800&f_WT=3"))]
+           + ([("Todos os cargos de uma vez", li(" OR ".join('"' + x + '"' for x in titles[:4]), place0 + (", " + state if state else ""), "f_TPR=r604800"))] if len(titles) > 1 else [])),
+        it(G1, "LinkedIn: posts de quem está contratando", B,
+           "Muita vaga é divulgada só em post de recrutador e nunca vira anúncio. A busca do Google lê só posts públicos, sem login.",
+           [("Posts · " + pl, g('site:linkedin.com/posts ("estamos contratando" OR "vaga aberta" OR "oportunidade") "' + t + '" ' + pl)) for pl in places[:4]]),
+        it(G1, "Vagas direto nos sistemas das empresas (Gupy, Solides, Pandapé, InHire…)", A,
+           "Vaga publicada pela própria empresa em seu sistema de recrutamento. Uma busca só no Google cobre vários sistemas.",
+           [("Gupy", g('site:gupy.io "' + t + '" ' + place0)), ("Solides", g('site:vagas.solides.com.br "' + t + '" ' + place0)),
+            ("Pandapé", g('site:pandape.infojobs.com.br OR site:pandape.com.br "' + t + '" ' + place0)),
+            ("InHire", g('site:inhire.app "' + t + '" ' + place0)), ("Kenoby", g('site:kenoby.com "' + t + '" ' + place0)),
+            ("Recrutei e Abler", g('(site:recrutei.com.br OR site:abler.com.br) "' + t + '" ' + place0)),
+            ("Greenhouse, Lever, Workable", g('(site:boards.greenhouse.io OR site:jobs.lever.co OR site:apply.workable.com) "' + t + '" Brasil'))]),
+        it(G1, "Alertas por e-mail (as vagas chegam até você)", A,
+           "Crie alertas nos sites, uma vez, com os mesmos cargos e cidades. Você mesmo faz isso logado no seu navegador. É a forma mais segura e rápida de ser dos primeiros.",
+           [("LinkedIn: abra a busca e ative o sino", li(t, place0 + (", " + state if state else ""), "f_TPR=r86400")),
+            ("Gupy: alerta de vagas", "https://portal.gupy.io/"), ("Indeed: alerta", "https://br.indeed.com/jobs?q=" + q + "&fromage=1"),
+            ("Google Vagas: ative 'Receber alertas'", "https://www.google.com/search?q=" + quote("vagas " + t + " " + place0) + "&ibp=htl;jobs")]),
         it(G1, "Indeed Brasil", B, "Grande volume e muitos anúncios com salário. Confira se leva ao site da empresa.",
            [("Buscar", "https://br.indeed.com/jobs?q=" + q + "&fromage=7")]),
         it(G1, "Glassdoor", B, "Vagas com avaliações de empresa e salários informados por funcionários. Bom para pesquisar a empresa antes.",

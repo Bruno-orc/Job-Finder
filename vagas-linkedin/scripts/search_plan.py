@@ -15,6 +15,10 @@ SITES = [
     ("Greenhouse", "site:boards.greenhouse.io"),
     ("Lever", "site:jobs.lever.co"),
     ("Vagas.com", "site:vagas.com.br"),
+    ("Solides", "site:vagas.solides.com.br"),
+    ("Pandapé", "site:pandape.com.br"),
+    ("InHire", "site:inhire.app"),
+    ("Posts do LinkedIn", "site:linkedin.com/posts (\"estamos contratando\" OR \"vaga aberta\")"),
 ]
 
 
@@ -40,10 +44,21 @@ def main():
                         seen.add(q)
                         print(q)
     print("\n# Links de busca pública do LinkedIn (abra no navegador, sem login):\n")
+    variants = [("24h", {"f_TPR": "r86400"}), ("semana", {"f_TPR": "r604800"}),
+                ("simplificada", {"f_TPR": "r604800", "f_AL": "true"}), ("remoto", {"f_TPR": "r604800", "f_WT": "2"}),
+                ("híbrido", {"f_TPR": "r604800", "f_WT": "3"})]
     for t in titles:
         for place in places:
-            qs = urllib.parse.urlencode({"keywords": t, "location": place, "f_TPR": "r604800", "sortBy": "DD"})
-            print(f"{t} / {place}: https://www.linkedin.com/jobs/search/?{qs}")
+            for tag, extra in variants:
+                if tag in ("remoto", "híbrido") and place != places[0]:
+                    continue
+                qs = urllib.parse.urlencode({"keywords": t, "location": place, **extra, "sortBy": "DD"})
+                print(f"{t} / {place} [{tag}]: https://www.linkedin.com/jobs/search/?{qs}")
+    if len(titles) > 1:
+        kw = " OR ".join('"%s"' % t for t in titles[:4])
+        qs = urllib.parse.urlencode({"keywords": kw, "location": places[0], "f_TPR": "r604800", "sortBy": "DD"})
+        print(f"todos os cargos / {places[0]} [semana]: https://www.linkedin.com/jobs/search/?{qs}")
+    print("\n# Ordem de leitura: 24h primeiro; no máximo 1 página por busca; pare ao ver HTTP 429, login ou verificação.")
     print("\n# Filtros ao avaliar:",
           json.dumps({k: pref.get(k) for k in ("min_salary", "company_size", "avoid_companies", "max_age_days")},
                      ensure_ascii=False))

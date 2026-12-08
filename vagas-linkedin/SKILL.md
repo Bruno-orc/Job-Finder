@@ -145,3 +145,14 @@ Quando o usuário pedir "atualizar", "tem vaga nova?" ou voltar dias depois, **n
 5. Peso de tempo: candidatar-se nos primeiros dias da publicação rende mais; o painel já pesa o frescor.
 
 O painel também tem: ordenar por maior salário e por prazo mais próximo, anotações por vaga, exportar planilha (CSV) das candidaturas, atalhos `/` (buscar) e `j`/`k` (próxima/anterior vaga).
+
+## Currículo que passa no robô (ATS) sem enganar ninguém
+O painel já faz estas conferências; use-as ao adaptar o currículo e explique ao usuário:
+1. **Filtros eliminatórios** (aba Vaga): formação superior, registro no conselho, idioma, CNH, experiência mínima, escala. Muitos sistemas descartam aqui antes de calcular nota. Se faltar algo que o usuário **tem**, acrescente com o dado real. Se ele **não tem**, avise e não force.
+2. **Cargo da vaga no currículo**: use o nome do cargo da vaga (ou o equivalente verdadeiro) no título e nas experiências em que ele realmente atuou assim.
+3. **Palavras da vaga com o mesmo termo**, dentro de experiências reais (contexto), nunca só numa lista. Sigla e forma por extenso quando ambas aparecem na vaga.
+4. **Formato legível por robô**: uma coluna, sem tabela, caixa, ícone ou foto no texto, títulos padrão, datas com ano, PDF de texto (gerado pelo painel) ou `.txt` simples. A caixa "Como o robô lê o seu currículo" mostra exatamente o que o sistema extrai.
+5. **Proibido**: texto branco escondido, repetir palavra à força, inventar experiência, registro ou idioma. Os sistemas detectam, recrutadores descartam e o usuário pode ser eliminado ou demitido depois.
+
+## Mais buscas (LinkedIn e outros)
+`search_plan.py` e o painel (aba "Onde procurar mais") agora geram: LinkedIn últimas 24 h, candidatura simplificada, home office, híbrido e "todos os cargos de uma vez"; posts públicos de recrutadores (via Google); busca nos sistemas das empresas (Gupy, Solides, Pandapé, InHire, Kenoby, Recrutei, Abler, Greenhouse, Lever, Workable); e links para criar alertas por e-mail. Leia as buscas de 24 h primeiro, 1 página por busca, no ritmo de uma pessoa.

@@ -197,6 +197,23 @@ function ats(j,r){
  checks.filter(x=>!x[1]).forEach(x=>tips.push('Falta: '+x[0].toLowerCase()+'.'));
  return{total,cov,struct,ctx,q,matched,missing,checks,tips,stuffed,words,parts:[{label:'Palavras-chave da vaga',value:Math.round(cov*100),weight:.5},{label:'Estrutura e contato',value:Math.round(struct*100),weight:.2},{label:'Palavras em contexto',value:Math.round(ctx*100),weight:.15},{label:'Qualidade do texto',value:Math.round(q*100),weight:.15}]};
 }
+/* ---------- filtros eliminatórios: o que o robô confere antes de qualquer nota ---------- */
+function knockouts(j,r){const d=norm(descOf(j)+' '+(j.title||'')),T=norm(rtext(r)),out=[];const add=(l,st,n)=>out.push({l,st,n});
+ const lang=[['inglês','ingles|english'],['espanhol','espanhol|spanish']];
+ if(/ensino superior|graduac|bacharel|formacao superior|nivel superior/.test(d))add('Formação superior',r.education.length?'ok':'no',r.education.length?'Você tem formação listada.':'A vaga pede e seu currículo não lista formação.');
+ if(D.registry_label&&/crf|crea|crm|crp|crn|coren|oab|cro |registro (ativo )?(no|em) (conselho|orgao)|registro profissional/.test(d))add('Registro no conselho ('+D.registry_label.replace(/\s*nº$/,'')+')',r.contact.registry?'ok':'no',r.contact.registry?'Número informado no currículo.':'A vaga cobra registro. Coloque seu número no currículo (só se você tiver).');
+ lang.forEach(([n,re])=>{if(new RegExp(re).test(d)){const has=new RegExp(re).test(T)||/ingles|english/.test(norm(r.languages))&&n==='inglês';add('Idioma: '+n,has?'ok':'no',has?'Aparece no currículo.':'A vaga cita '+n+' e o currículo não. Se você tem, informe o nível real em Idiomas.')}});
+ if(/cnh|habilitac/.test(d))add('CNH',/cnh|habilitac/.test(T)?'ok':'no',/cnh|habilitac/.test(T)?'Aparece no currículo.':'A vaga cita CNH. Se você tem, informe a categoria.');
+ const yrs=[...d.matchAll(/(\d{1,2}) anos? de experiencia/g)].map(m=>+m[1]);if(yrs.length)add('Experiência mínima: '+Math.max(...yrs)+' ano(s)','ask','Some seus períodos reais. Não arredonde para cima.');
+ if(/disponibilidade (para )?(viajar|turno|fim de semana|fins de semana|escala|plantao|feriado)|escala 6x1|12x36/.test(d))add('Disponibilidade de horário/escala','ask','Confirme se você aceita a escala antes de se candidatar.');
+ if(/pcd|pessoa com deficiencia|exclusiv/.test(d))add('Vaga com público específico','ask','Leia no anúncio se você se enquadra.');
+ const ti=norm(cleanTitle(j.title||'')).split(' ').filter(w=>w.length>3);if(ti.length&&!/a confirmar/i.test(j.title)){const hit=ti.filter(w=>T.includes(w)).length/ti.length;add('Cargo da vaga aparece no currículo',hit>=.6?'ok':'no',hit>=.6?'O robô acha o cargo no seu texto.':'Se você já atuou nessa função, use o nome do cargo da vaga (ou o mais próximo e verdadeiro) no título ou nas experiências.')}
+ return out}
+function robotView(r){const c=r.contact,L=[];const sec=(t,a)=>{if(a.filter(Boolean).length){L.push('['+t+']');a.filter(Boolean).forEach(x=>L.push(x));L.push('')}};
+ sec('CONTATO',[r.name,[c.city,c.phone,c.email,c.linkedin].filter(Boolean).join(' | '),c.registry?(D.registry_label||'Registro')+' '+c.registry:'']);
+ sec('TÍTULO',[r.headline]);sec('RESUMO',[r.summary.trim()]);sec('COMPETÊNCIAS',[r.skills.join(', ')]);
+ sec('EXPERIÊNCIA',r.experiences.flatMap(e=>[[e.role,e.company,e.period].filter(Boolean).join(' | '),...e.bullets.map(b=>'- '+b)]));
+ sec('FORMAÇÃO',r.education);sec('CURSOS',r.extras);sec('IDIOMAS',[r.languages.trim()]);return L.join('\n')}
 function pot(j,compat){const parts=j.parts.map(p=>p.label==='Compatibilidade'?{...p,value:compat}:p);let t=parts.reduce((a,p)=>a+p.value*p.weight,0);if(j.active==='encerrada')t=0;else if(j.active!=='ativa')t*=.9;return{total:Math.round(t),parts}}
 function calc(j,r){r=r||rsFor(j);const a=ats(j,r),compat=Math.round(a.cov*100),p=pot(j,compat);const chance=j.active==='encerrada'?0:Math.round(.6*p.total+.4*a.total);return{a,p,chance,compat}}
 /* ---------- adaptação ---------- */
@@ -335,6 +352,7 @@ function renderDetail(){const d=$('det');d.replaceChildren();const j=D.jobs.find
  const B=$('tabbody');(tab==='vaga'?tabVaga:tab==='curriculo'?tabCurr:tabCand)(j,B)}
 /* ---- aba vaga ---- */
 function tabVaga(j,B){
+ const _ap=B.append.bind(B);B.append=(...a)=>_ap(...a.filter(x=>x!=null&&x!==false));
  const c=calc(j);
  if(j.active!=='ativa')B.append(el('div',{class:'note'},j.active==='encerrada'?'Vaga encerrada. Não perca tempo candidatando.':'Não deu para confirmar se a vaga está aberta ('+(j.active_note||'sem checagem')+'). Abra o link e confira antes de candidatar.'));
  if(j.note)B.append(el('div',{class:'note'},j.note));
@@ -347,6 +365,7 @@ function tabVaga(j,B){
    j.kw_source==='tipico'?el('p',{class:'m'},'Estas são palavras típicas desse tipo de vaga. Para ficar exato, cole o texto real do anúncio abaixo.'):null,kbox),
   el('div',{class:'sec'},el('h3',{},'Texto do anúncio'),ta,
    el('div',{class:'bar',style:'margin-top:8px'},el('button',{class:'pri',onclick:()=>{const t=ta.value;edits[j.id]={...(edits[j.id]||{}),description:t,keywords:t.trim()?extractKw(t):kwsOf(j)};saveAll();renderDetail();renderListKeep()}},'Ler anúncio e atualizar palavras-chave'),el('span',{class:'m'},'Depois, vá em "Currículo desta vaga" e clique em Adaptar.'))),
+  (()=>{const k=knockouts(j,rsFor(j));if(!k.length)return null;return el('div',{class:'sec'},el('h3',{},'Filtros eliminatórios (o robô confere antes da nota)'),el('div',{class:'ko',style:'display:grid;gap:4px;font-size:13px;margin-top:8px'},k.map(x=>el('div',{style:'display:flex;gap:8px;align-items:baseline'},el('b',{style:'color:'+(x.st==='ok'?'var(--ok)':x.st==='no'?'var(--bad)':'var(--warn)')},x.st==='ok'?'✓':x.st==='no'?'✗':'?'),el('span',{},el('b',{},x.l+': '),x.n)))),el('p',{class:'m'},'Muitos sistemas descartam o currículo nesses pontos sem nem olhar o resto. Ajuste só com informação verdadeira.'))})(),
   c.a.missing.length?el('div',{class:'sec'},el('h3',{},'O que falta no seu currículo para esta vaga'),el('ul',{},c.a.missing.map(m=>el('li',{},m))),el('p',{class:'m'},'Só inclua se você realmente tem essa experiência ou competência.')):null,
   (j.tailored&&j.tailored.gaps&&j.tailored.gaps.length)?el('div',{class:'sec'},el('h3',{},'Lacunas e como cobrir'),el('ul',{},j.tailored.gaps.map(g=>el('li',{},g)))):null);
 }
@@ -363,6 +382,9 @@ function tabCurr(j,B){
     el('div',{class:'ck'},a.checks.map(c=>el('span',{class:c[1]?'':'no'},c[0]))),
     a.tips.length?el('div',{class:'sec',style:'margin-top:10px'},el('h3',{},'Como subir o score'),el('ul',{class:'tips'},a.tips.map(t=>el('li',{},t)))):el('p',{class:'m'},'Currículo bem alinhado a esta vaga.'),
     a.missing.length?el('div',{class:'chips'},el('span',{class:'m'},'Tenho esta competência:'),a.missing.map(m=>el('button',{class:'sm',onclick:()=>{const R=jobRes[j.id]||baseResume;if(!R.skills.some(s=>norm(s)===norm(m)))R.skills.push(m);persist();draw();refreshHero(j)}},'+ '+m))):null));
+  const rv=el('details',{class:'box',style:'margin-top:10px'},el('summary',{},'Como o robô lê o seu currículo (teste do ATS)'),el('p',{class:'m'},'É isto que o sistema extrai do PDF: texto corrido, na ordem, com seções reconhecidas. Se algo importante não aparece aqui, o robô também não vê.'),el('pre',{style:'white-space:pre-wrap;font-size:12px;max-height:260px;overflow:auto;background:var(--soft);padding:10px;border-radius:8px'},robotView(R)),
+   el('div',{class:'tip'},'Regras que funcionam: uma coluna só; sem tabelas, caixas, ícones ou foto dentro do texto; títulos padrão (Resumo, Experiência, Formação); datas com ano; PDF gerado pelo painel (texto de verdade, não imagem). Nunca use texto branco escondido nem repita palavras à força: os sistemas detectam e recrutadores descartam.'));
+  n.append(rv);
   scoreBox.replaceWith(n);scoreBox=n};
  const drawPaper=()=>{const R=jobRes[j.id]||baseResume;paperBox.replaceChildren(sheet(R,kws(),hlOn))};
  const live=()=>{persist();drawScore();drawPaper();refreshHero(j)};
@@ -372,7 +394,8 @@ function tabCurr(j,B){
   isJob()?el('button',{onclick:()=>{delete jobRes[j.id];delete logs[j.id];saveAll();renderDetail();renderListKeep()}},'Voltar ao currículo base'):null,
   el('label',{class:'m'},el('input',{type:'checkbox',checked:hlOn?'':null,onchange:e=>{hlOn=e.target.checked;drawPaper()}}),' destacar palavras da vaga'),
   el('button',{onclick:()=>printResume(j)},'Baixar PDF'),
-  el('button',{onclick:function(){copy(rtext(jobRes[j.id]||baseResume).replace(/ \n /g,'\n'),this)}},'Copiar texto'));
+  el('button',{onclick:function(){copy(rtext(jobRes[j.id]||baseResume).replace(/ \n /g,'\n'),this)}},'Copiar texto'),
+  el('button',{onclick:()=>{const R=jobRes[j.id]||baseResume;const b=new Blob(['\ufeff'+robotView(R)],{type:'text/plain;charset=utf-8'});const a=el('a',{href:URL.createObjectURL(b),download:('Curriculo_'+(R.name||'')+'_'+cleanTitle(j.company)).replace(/\s+/g,'_')+'.txt'});document.body.append(a);a.click();a.remove()}},'Baixar texto simples (.txt)'));
  B.append(el('div',{class:'sec'},bar,
   el('p',{class:'m'},isJob()?'Você está editando a versão feita só para esta vaga. O currículo base não muda.':'Você está editando o currículo base (vale para todas as vagas). Clique em Adaptar para criar uma versão só para esta vaga.'),logb),scoreBox);
  const form=el('div',{class:'edit'});
